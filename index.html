@@ -89,7 +89,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
   <p id="pinMsg" style="text-align:center;min-height:24px;color:#FFB4A8"></p>
   <div class="keys" id="keys"></div>
   <p style="text-align:center;font-size:13px;margin-top:auto" id="whoPin"></p>
-  <p style="text-align:center;font-size:12px;color:#9FB0D0">Version 9 · 7 Dec 2026</p>
+  <p style="text-align:center;font-size:12px;color:#9FB0D0">Version 10 · 7 Dec 2026</p>
 </section>
 
 <!-- HOME -->
@@ -104,7 +104,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
   </div>
   <div class="pad">
     <input id="search" class="f" type="search" placeholder="Search serial, unit or date" aria-label="Search reports">
-    <div class="row"><div class="cap">HISTORY ON THIS PHONE</div><span class="lbl" style="font-size:12px;font-weight:400">v9</span></div>
+    <div class="row"><div class="cap">HISTORY ON THIS PHONE</div><span class="lbl" style="font-size:12px;font-weight:400">v10</span></div>
     <div class="hist" id="hist"></div>
   </div>
 </section>
@@ -458,7 +458,7 @@ function normDigit(crop,w,h){ // crop: Uint8 0/255 -> 28x28 centered like MNIST
 function readDate(cv,model,res,today){
   const lab=new cv.Mat(),st=new cv.Mat(),cen=new cv.Mat();const n=cv.connectedComponentsWithStats(res,lab,st,cen,8,cv.CV_32S);
   let comps=[];for(let i=1;i<n;i++){const a=st.intAt(i,4);if(a>=6)comps.push([st.intAt(i,0),st.intAt(i,1),st.intAt(i,2),st.intAt(i,3),a])}
-  lab.delete();st.delete();cen.delete();comps.sort((p,q)=>p[0]-q[0]);
+  lab.delete();st.delete();cen.delete();comps=comps.filter(c=>c[1]+c[3]>res.rows*0.5);comps.sort((p,q)=>p[0]-q[0]);
   const g=[];for(const c of comps){const m=g[g.length-1];if(m){const ov=Math.min(m[0]+m[2],c[0]+c[2])-Math.max(m[0],c[0]);if(ov>0.5*Math.min(m[2],c[2])){const x0=Math.min(m[0],c[0]),y0=Math.min(m[1],c[1]),x1=Math.max(m[0]+m[2],c[0]+c[2]),y1=Math.max(m[1]+m[3],c[1]+c[3]);g[g.length-1]=[x0,y0,x1-x0,y1-y0,m[4]+c[4]];continue}}g.push(c)}
   if(!g.length)return {state:'missing'};
   const hs=g.map(c=>c[3]).sort((a,b)=>a-b),medh=hs[Math.floor(hs.length/2)];const W=res.cols;
@@ -482,7 +482,11 @@ function readDate(cv,model,res,today){
       if(Y<100)Y+=2000;const dt=new Date(Y,M-1,D);if(dt.getFullYear()===Y&&dt.getMonth()===M-1&&dt.getDate()===D)found.set(Y+'-'+M+'-'+D,[D,M,Y]);return}
     for(const o of opts[i])rec(i+1,acc+o)};rec(0,'');
     if(found.has(y+'-'+mo+'-'+d))return {state:'match'};
-    if(found.size===1){const [D,M,Y]=[...found.values()][0];return {state:'incorrect',value:pad(D)+'/'+pad(M)+'/'+Y}}}
+    if(found.size===1){
+      // Only call it wrong when today's digits are clearly ruled out (not just less likely) for every way today could be written.
+      const ruledOut=[...c].filter(x=>x.length===toks.length).every(x=>[...x].some((ch,i)=>ch!=='S'&&toks[i].p&&toks[i].p[+ch]<0.01&&toks[i].top!==+ch));
+      const sameLen=[...c].some(x=>x.length===toks.length);
+      if(ruledOut||!sameLen){const [D,M,Y]=[...found.values()][0];return {state:'incorrect',value:pad(D)+'/'+pad(M)+'/'+Y}}}}
   return {state:'unreadable'}}
 /* --- main: photo -> list of alerts in form order --- */
 const BANDS=[[0,330],[330,800],[800,1010],[1010,99999]];
@@ -518,16 +522,22 @@ async function readForm(photoUrl,progress){
     const [fx,fy,m2]=search(cv,tp.Tink,P,a,b,c,d,24,24,5,dx,dy,tp.W,tp.H);if(m2>=0.3&&m2>z2+0.05){dx=fx;dy=fy}
     const E=kind==='box'?5:0;const r=countRes(cv,P,kind==='box'?tp.Tdil3:tp.Tdil,a-E,b-E,c-a+2*E,d-b+2*E,dx,dy);r.res&&r.res.delete();
     raw[k]=kind==='box'?r.n>=32:r.n>=Math.max(15,Math.min(60,0.012*r.area));
-    if(k.endsWith('_date')&&raw[k]){const e2=k==='eng_date'?26:12;const rr=countRes(cv,P,tp.Tdil3,a,b-6,c-a+e2,d-b+10,dx,dy);if(rr.res){dates[k]=readDate(cv,model,rr.res,today);rr.res.delete()}}
+    if(k.endsWith('_date')&&raw[k]){const e2=k==='eng_date'?26:12;const rr=countRes(cv,P,tp.Tdil3,a,b-24,c-a+e2,d-b+30,dx,dy);if(rr.res){dates[k]=readDate(cv,model,rr.res,today);rr.res.delete()}}
   }
+  { // Online recording: a circle around the printed "(Yes/No)" also counts as an answer
+    const a=Math.round(836*RS),b=Math.round(1180*RS),c=Math.round(916*RS),d=Math.round(1210*RS);const P=inks[bandOf((b+d)/2)];
+    const [fx,fy,m2]=search(cv,tp.Tink,P,a,b,c,d,24,24,5,0,0,tp.W,tp.H);const dx=m2>=0.3?fx:0,dy=m2>=0.3?fy:0;
+    const r=countRes(cv,P,tp.Tdil,a-6,b-6,c-a+12,d-b+12,dx,dy);r.res&&r.res.delete();if(r.n>=25)raw.online=true}
   inks.forEach(m=>m.delete());
   // turn raw marks into alerts, one per field, in the form's order
   const alerts=[],seen=new Set();
   for(const [k,l,sec,kind,,,,,grp] of FIELDS){
     if(grp==='cond'||grp==='work'){if(seen.has(grp))continue;seen.add(grp);const y=raw[grp+'_y'],n=raw[grp+'_n'];const nm=grp==='cond'?'Unit in perfect service condition (Yes/No)':'Tested and working normally (Yes/No)';
       if(!y&&!n)alerts.push({kind:'Unchecked',label:nm,detail:'Neither Yes nor No is ticked'});else if(y&&n)alerts.push({kind:'Incorrect',label:nm,detail:'Both Yes and No are ticked'});continue}
-    if(grp==='ctype'||k==='ct_others'){if(seen.has('ctype'))continue;seen.add('ctype');if(!(raw.ct_gid||raw.ct_rsaf||raw.ct_customs||raw.ct_others))alerts.push({kind:'Unchecked',label:'Customer type (GID / RSAF / Customs / Others)',detail:'No option ticked'});continue}
-    if(!raw[k]){alerts.push({kind:kind==='box'?'Unchecked':'Missing',label:l,detail:''});continue}
+    if(grp==='ctype'||k==='ct_others'){if(seen.has('ctype'))continue;seen.add('ctype');const nT=[raw.ct_gid,raw.ct_rsaf,raw.ct_customs,raw.ct_others].filter(Boolean).length;
+      if(!nT)alerts.push({kind:'Unchecked',label:'Customer type (GID / RSAF / Customs / Others)',detail:'No option ticked'});
+      else if(nT>1)alerts.push({kind:'Incorrect',label:'Customer type (GID / RSAF / Customs / Others)',detail:'More than one option ticked: '+[['GID',raw.ct_gid],['RSAF',raw.ct_rsaf],['Customs',raw.ct_customs],['Others',raw.ct_others]].filter(x=>x[1]).map(x=>x[0]).join(', ')});continue}
+    if(!raw[k]){alerts.push({kind:kind==='box'?'Unchecked':'Missing',label:l,detail:k==='online'?'Write Yes or No on the line, or circle one':''});continue}
     if(dates[k]){const r=dates[k];if(r.state==='incorrect')alerts.push({kind:'Incorrect',label:l,detail:'Not today’s date (looks like '+r.value+') · must be '+dmy(ymd(today))});else if(r.state==='unreadable')alerts.push({kind:'Unreadable',label:l,detail:'Could not read the date clearly. Please check it is today, '+dmy(ymd(today))})}
   }
   return {ok:true,alerts}}
