@@ -89,7 +89,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
   <p id="pinMsg" style="text-align:center;min-height:24px;color:#FFB4A8"></p>
   <div class="keys" id="keys"></div>
   <p style="text-align:center;font-size:13px;margin-top:auto" id="whoPin"></p>
-  <p style="text-align:center;font-size:12px;color:#9FB0D0">Version 5 · 7 Dec 2026</p>
+  <p style="text-align:center;font-size:12px;color:#9FB0D0">Version 6 · 7 Dec 2026</p>
 </section>
 
 <!-- HOME -->
@@ -104,7 +104,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
   </div>
   <div class="pad">
     <input id="search" class="f" type="search" placeholder="Search serial, unit or date" aria-label="Search reports">
-    <div class="row"><div class="cap">HISTORY ON THIS PHONE</div><span class="lbl" style="font-size:12px;font-weight:400">v5</span></div>
+    <div class="row"><div class="cap">HISTORY ON THIS PHONE</div><span class="lbl" style="font-size:12px;font-weight:400">v6</span></div>
     <div class="hist" id="hist"></div>
   </div>
 </section>
@@ -178,7 +178,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
       <div class="grid2">
         <label class="lbl" style="display:flex;flex-direction:column;gap:6px">Serial number<input id="fSerial" class="f" inputmode="text" autocomplete="off"></label>
         <label class="lbl" style="display:flex;flex-direction:column;gap:6px">Unit type<input id="fUnit" class="f" value="HI-SCAN" autocomplete="off"></label>
-        <label class="lbl" style="display:flex;flex-direction:column;gap:6px">Date written on form<input id="fDate" class="f" type="date"></label>
+        <label class="lbl" style="display:flex;flex-direction:column;gap:6px">Engineer date on form<input id="fDate" class="f" type="date"></label>
         <label class="lbl" style="display:flex;flex-direction:column;gap:6px">External dose µSv/h<input id="fDose" class="f" type="number" step="0.01" min="0" inputmode="decimal"></label>
       </div>
     </div>
@@ -349,23 +349,7 @@ $('camIn').addEventListener('change',onFile(true));
 $('galIn').addEventListener('change',onFile(false));
 
 /* ---------- review ---------- */
-const ITEMS=[
- ['top','Top section filled: engineer, location, serial, customer','Missing','Top section field'],
- ['left','Left checklist: every box ticked','Unchecked','Left checklist box'],
- ['gen','Generator values filled (A–D)','Missing','Generator values'],
- ['right','Right checklist: every box ticked','Unchecked','Right checklist box'],
- ['counter','Bags, working hours, generator hours, alarms filled','Missing','Counter read-off values'],
- ['func','Functional test values filled','Missing','Functional test values'],
- ['rad','Radiation test values filled + RSO sign','Missing','Radiation test / RSO sign'],
- ['online','Online recording + image stored since filled','Missing','Online recording fields'],
- ['cond','"Perfect service condition": Yes or No ticked','Unchecked','Perfect service condition Yes/No'],
- ['work','"Tested and working normally": Yes or No ticked','Unchecked','Tested & working Yes/No'],
- ['remarks','Remarks line filled','Missing','Remarks'],
- ['eng','Engineer: name, signature, date','Missing','Engineer name / signature / date'],
- ['aud','Auditor: name, date, signature','Missing','Auditor name / date / signature'],
- ['ctype','Customer type ticked (GID / RSAF / Customs / Others)','Unchecked','Customer type'],
- ['cust','Customer signatory: name, date, signature','Missing','Customer name / date / signature']
-];
+const ITEMS=[["engineer", "Engineer / Technician", "Missing", "Top section"], ["unittype", "Unit type", "Missing", "Top section"], ["location", "Installation site / Location", "Missing", "Top section"], ["serialf", "Serial number", "Missing", "Top section"], ["customer", "Customer", "Missing", "Top section"], ["c_housing", "Unit housing checked", "Unchecked", "Left checklist"], ["c_cleaned", "Unit cleaned (outside and inside)", "Unchecked", "Left checklist"], ["c_light", "Light barrier cleaned and checked", "Unchecked", "Left checklist"], ["c_operating", "Operating elements checked", "Unchecked", "Left checklist"], ["c_pe", "PE wiring checked", "Unchecked", "Left checklist"], ["c_supply", "Supply voltage checked", "Unchecked", "Left checklist"], ["c_estop", "Emergency Stop keys checked", "Unchecked", "Left checklist"], ["c_interlock", "Interlock system checked", "Unchecked", "Left checklist"], ["c_lamp", "Lamp current monitor checked", "Unchecked", "Left checklist"], ["c_belts", "Conveyor belts checked and cleaned", "Unchecked", "Left checklist"], ["c_roller_io", "Safety roller at input and output checked", "Unchecked", "Left checklist"], ["c_nonmotor", "Non-motorized feed/discharge conveyors checked", "Unchecked", "Left checklist"], ["c_modular", "Modular plastic belt conveyor checked", "Unchecked", "Left checklist"], ["c_shaft", "Drive shaft bearing lubricated", "Unchecked", "Left checklist"], ["c_roller", "Roller conveyor checked", "Unchecked", "Left checklist"], ["c_turntable", "Turntable conveyor checked and lubricated", "Unchecked", "Left checklist"], ["c_motors", "Motors checked", "Unchecked", "Left checklist"], ["c_oil", "Motor oil changed", "Unchecked", "Left checklist"], ["c_chains", "Driving chains checked and lubricated", "Unchecked", "Left checklist"], ["c_ups", "UPS unit checked and serviced", "Unchecked", "Left checklist"], ["c_freq", "Frequency converter setting checked", "Unchecked", "Left checklist"], ["c_tracking", "Tracking of conveyor belts checked", "Unchecked", "Left checklist"], ["c_fans", "Fans checked and filter mats checked", "Unchecked", "Left checklist"], ["c_config", "Unit configuration checked", "Unchecked", "Left checklist"], ["c_diag", "Generate diagnosis report and rectify any procedure errors", "Unchecked", "Left checklist"], ["g_heater_A", "Heater (X-rays off) – column A", "Missing", "Generator values"], ["g_heater_B", "Heater (X-rays off) – column B", "Missing", "Generator values"], ["g_heater_C", "Heater (X-rays off) – column C", "Missing", "Generator values"], ["g_heater_D", "Heater (X-rays off) – column D", "Missing", "Generator values"], ["g_heatcur_A", "Heater current – column A", "Missing", "Generator values"], ["g_heatcur_B", "Heater current – column B", "Missing", "Generator values"], ["g_heatcur_C", "Heater current – column C", "Missing", "Generator values"], ["g_heatcur_D", "Heater current – column D", "Missing", "Generator values"], ["g_anode_A", "Anode current – column A", "Missing", "Generator values"], ["g_anode_B", "Anode current – column B", "Missing", "Generator values"], ["g_anode_C", "Anode current – column C", "Missing", "Generator values"], ["g_anode_D", "Anode current – column D", "Missing", "Generator values"], ["g_ht_A", "High tension – column A", "Missing", "Generator values"], ["g_ht_B", "High tension – column B", "Missing", "Generator values"], ["g_ht_C", "High tension – column C", "Missing", "Generator values"], ["g_ht_D", "High tension – column D", "Missing", "Generator values"], ["r_align", "Alignment of X-ray beams checked", "Unchecked", "Right checklist"], ["r_calib", "Calibration and shutter units checked", "Unchecked", "Right checklist"], ["r_line", "Line signal and detector module checked", "Unchecked", "Right checklist"], ["r_monitor", "Monitor setting checked", "Unchecked", "Right checklist"], ["r_unitcal", "Unit calibrated", "Unchecked", "Right checklist"], ["r_counter", "Counter read off", "Unchecked", "Right checklist"], ["bags", "Number of bags", "Missing", "Counter"], ["hours", "Working hours", "Missing", "Counter"], ["genhours", "Generator's working hours", "Missing", "Counter"], ["alarms", "Number of alarms", "Missing", "Counter"], ["wire", "Wire detectability", "Missing", "Functional test"], ["steel", "Penetration of steel", "Missing", "Functional test"], ["grey", "Visible grey levels", "Missing", "Functional test"], ["rad_op", "Radiation – operator side", "Missing", "Radiation test"], ["rad_other", "Radiation – other side", "Missing", "Radiation test"], ["rad_entry", "Radiation – entry", "Missing", "Radiation test"], ["rad_exit", "Radiation – exit", "Missing", "Radiation test"], ["rad_avg", "Average external dose at 10 cm", "Missing", "Radiation test"], ["rso", "RSO sign", "Missing", "Radiation test"], ["online", "Online recording for all images (Yes/No)", "Unchecked", "Recording"], ["stored", "The image was stored since", "Missing", "Recording"], ["cond", "Unit in perfect service condition (Yes/No)", "Unchecked", "Condition"], ["working", "Tested and working normally (Yes/No)", "Unchecked", "Condition"], ["remarks", "Remarks", "Missing", "Condition"], ["eng_name", "Engineer name", "Missing", "Signatures"], ["eng_sign", "Engineer signature", "Missing", "Signatures"], ["eng_date", "Engineer date", "Missing", "Signatures"], ["aud_name", "Auditor name", "Missing", "Signatures"], ["aud_date", "Auditor date", "Missing", "Signatures"], ["aud_sign", "Auditor signature", "Missing", "Signatures"], ["ctype", "Customer type (GID / RSAF / Customs / Others)", "Unchecked", "Signatures"], ["cust_name", "Customer name", "Missing", "Signatures"], ["cust_date", "Customer date", "Missing", "Signatures"], ["cust_sign", "Customer signature", "Missing", "Signatures"]];
 function startReview(){
   $('revImg').src=cur.photo;
   const t=new Date(cur.taken);
@@ -374,28 +358,30 @@ function startReview(){
   renderItems();go('rev');
 }
 function renderItems(){
-  $('items').innerHTML=ITEMS.map(([k,l])=>{const v=cur.answers[k];return `<div class="it"><span>${esc(l)}</span><div class="seg" role="group" aria-label="${esc(l)}"><button data-k="${k}" data-v="y" class="${v==='y'?'y':''}" aria-pressed="${v==='y'}">OK</button><button data-k="${k}" data-v="n" class="${v==='n'?'n':''}" aria-pressed="${v==='n'}">Issue</button></div></div>`}).join('');
+  let last='';
+  $('items').innerHTML=ITEMS.map(([k,l,,sec])=>{const v=cur.answers[k];const head=sec!==last?`<div class="cap" style="padding-top:14px">${esc(sec.toUpperCase())}</div>`:'';last=sec;return head+`<div class="it"><span>${esc(l)}</span><div class="seg" role="group" aria-label="${esc(l)}"><button data-k="${k}" data-v="y" class="${v==='y'?'y':''}" aria-pressed="${v==='y'}">OK</button><button data-k="${k}" data-v="n" class="${v==='n'?'n':''}" aria-pressed="${v==='n'}">Issue</button></div></div>`}).join('');
 }
 $('items').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;cur.answers[b.dataset.k]=cur.answers[b.dataset.k]===b.dataset.v?undefined:b.dataset.v;renderItems()});
 $('allOk').addEventListener('click',()=>{ITEMS.forEach(([k])=>{if(!cur.answers[k])cur.answers[k]='y'});renderItems()});
 $('retake1').addEventListener('click',()=>go('cap'));
 
 /* ---------- results ---------- */
-// Order = where each part sits on the printed form, top to bottom. Photo problems come first.
-const PAGE_ORDER={top:10,left:20,gen:30,right:40,counter:50,func:60,rad:70,online:80,cond:90,work:100,remarks:105,eng:110,aud:120,ctype:130,cust:140};
+// Order = where each field sits on the printed form, top to bottom. Photo problems come first. One row per field.
 function computeIssues(){
   const out=[];const add=(pos,kind,label,detail)=>out.push({pos,kind,label,detail:detail||''});
+  const idx=k=>{const i=ITEMS.findIndex(x=>x[0]===k);return (i<0?999:i)*10+100};
   const photoDay=ymd(new Date(cur.taken)),today=ymd(new Date());
   if(cur.mean<70)add(1,'Photo','Photo too dark','Retake in better light');
   else if(cur.mean>238)add(1,'Photo','Photo washed out','Avoid glare or flash on the page');
   if(cur.sharp<25)add(2,'Photo','Photo may be blurry','Hold steady and retake');
-  if(photoDay!==today)add(3,'Incorrect','Photo date','Photo was taken '+dmy(photoDay)+', not today');
+  if(photoDay!==today)add(3,'Photo','Photo not taken today','Photo was taken '+dmy(photoDay));
+  ITEMS.forEach(([k,l,kind])=>{const v=cur.answers[k];if(v==='n')add(idx(k),kind,l,'');else if(!v)add(idx(k),'Not reviewed',l,'')});
+  const has=l=>out.some(i=>i.label===l&&i.kind!=='Not reviewed');
   const serial=$('fSerial').value.trim(),date=$('fDate').value,dose=$('fDose').value;
-  if(!serial)add(11,'Missing','Serial number','Not entered from the form');
-  if(dose!==''&&Number(dose)>2)add(71,'Out of range','External dose '+dose+' µSv/h','Max limit is 2 µSv/h');
-  if(!date)add(111,'Missing','Date','Date on the form not entered');
-  else if(date!==today)add(111,'Incorrect','Date','Form says '+dmy(date)+' · must be today, '+dmy(today));
-  ITEMS.forEach(([k,l,kind,issue])=>{const v=cur.answers[k];const pos=PAGE_ORDER[k]||200;if(v==='n')add(pos,kind,issue,l);else if(!v)add(pos,'Not reviewed',issue,'Not marked OK or Issue')});
+  if(!serial&&!has('Serial number'))add(idx('serialf')+1,'Missing','Serial number','Not typed in from the form');
+  if(dose!==''&&Number(dose)>2)add(idx('rad_avg')+1,'Out of range','Average external dose at 10 cm',dose+' µSv/h – max limit is 2 µSv/h');
+  if(!date){if(!has('Engineer date'))add(idx('eng_date')+1,'Missing','Engineer date','Not typed in from the form')}
+  else if(date!==today)add(idx('eng_date')+1,'Incorrect','Engineer date','Form says '+dmy(date)+' · must be today, '+dmy(today));
   out.sort((a,b)=>a.pos-b.pos);
   return out.map(({pos,...r})=>r);
 }
@@ -417,7 +403,7 @@ $('decBack').addEventListener('click',()=>{$('ovDecide').hidden=true;sw.value=0}
 $('decRetake').addEventListener('click',()=>{$('ovDecide').hidden=true;go('cap')});
 $('decProceed').addEventListener('click',()=>{$('ovDecide').hidden=true;
   if(!cur.issues.length){save();return}
-  $('confList').innerHTML=cur.issues.map(i=>`<div><b style="color:var(--${KIND[i.kind]||'warn'})">${esc(i.kind)}:</b> ${esc(i.label)}</div>`).join('');$('ovConfirm').hidden=false});
+  $('confList').innerHTML=cur.issues.map(i=>i.kind==='Photo'?`<div style="color:var(--ok)"><b>Photo:</b> ${esc(i.label)}</div>`:`<div><b style="color:var(--${KIND[i.kind]||'warn'})">${esc(i.kind)}:</b> ${esc(i.label)}</div>`).join('');$('ovConfirm').hidden=false});
 $('confNo').addEventListener('click',()=>{$('ovConfirm').hidden=true;sw.value=0});
 $('confYes').addEventListener('click',()=>{$('ovConfirm').hidden=true;save()});
 
