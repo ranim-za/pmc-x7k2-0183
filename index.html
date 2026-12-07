@@ -89,7 +89,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
   <p id="pinMsg" style="text-align:center;min-height:24px;color:#FFB4A8"></p>
   <div class="keys" id="keys"></div>
   <p style="text-align:center;font-size:13px;margin-top:auto" id="whoPin"></p>
-  <p style="text-align:center;font-size:12px;color:#9FB0D0">Version 8 · 7 Dec 2026</p>
+  <p style="text-align:center;font-size:12px;color:#9FB0D0">Version 9 · 7 Dec 2026</p>
 </section>
 
 <!-- HOME -->
@@ -104,7 +104,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
   </div>
   <div class="pad">
     <input id="search" class="f" type="search" placeholder="Search serial, unit or date" aria-label="Search reports">
-    <div class="row"><div class="cap">HISTORY ON THIS PHONE</div><span class="lbl" style="font-size:12px;font-weight:400">v8</span></div>
+    <div class="row"><div class="cap">HISTORY ON THIS PHONE</div><span class="lbl" style="font-size:12px;font-weight:400">v9</span></div>
     <div class="hist" id="hist"></div>
   </div>
 </section>
@@ -262,7 +262,7 @@ function go(s){screens.forEach(k=>$(map[k]).hidden=k!==s);window.scrollTo(0,0);i
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 
 /* ---------- name + PIN ---------- */
-let user=ls.get('metco.name')||'';
+let user='';
 $('nameGo').addEventListener('click',()=>{const v=$('nameIn').value.trim();if(v.length<2){$('nameIn').focus();return}user=v;ls.set('metco.name',v);lock()});
 let entry='';
 const keys=['1','2','3','4','5','6','7','8','9','','0','del'];
@@ -276,16 +276,16 @@ async function check(){
   if(ok){entry='';paintDots();$('pinMsg').textContent='';go('home')}
   else{$('pinMsg').textContent='Wrong PIN, try again';$('dots').classList.add('shake');setTimeout(()=>{$('dots').classList.remove('shake');entry='';paintDots()},380)}
 }
-function lock(){entry='';paintDots();$('whoPin').textContent=user?'Reports on this phone are tagged: '+user:'';$('pinMsg').textContent='';go('pin')}
+function lock(){entry='';paintDots();$('whoPin').textContent='';$('pinMsg').textContent='';go('pin')}
 $('lockBtn').addEventListener('click',lock);
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>120000&&$('s-pin').hidden&&$('s-setup').hidden)lock()});
 
 /* ---------- home ---------- */
-const KIND={'Missing':'bad','Incorrect':'bad','Out of range':'bad','Unchecked':'warn','Conflict':'warn','Photo':'warn','Not reviewed':'warn'};
+const KIND={'Missing':'bad','Incorrect':'bad','Out of range':'bad','Unchecked':'warn','Unreadable':'warn','Conflict':'warn','Photo':'warn','Not reviewed':'warn'};
 const pill=(txt,k)=>`<span class="pill" style="color:var(--${k});background:var(--${k}bg)">${esc(txt)}</span>`;
 async function renderHome(){
-  $('hello').textContent='Hello, '+(user||'');
+  $('hello').textContent='';
   const q=$('search').value.trim().toLowerCase();
   const list=(await allReports()).sort((a,b)=>b.created-a.created).filter(r=>!q||(r.name+' '+r.serial+' '+r.unit+' '+r.formDate).toLowerCase().includes(q));
   $('hist').innerHTML=list.length?list.map(r=>`<button data-id="${esc(r.id)}"><span class="nm">${esc(r.name)}</span><span class="row lbl"><span>${esc(fmtTime(r.created))}</span>${r.issues.length?pill(r.issues.length+(r.issues.length===1?' alert':' alerts'),'warn'):pill('No alerts','ok')}</span></button>`).join('')
@@ -396,16 +396,159 @@ function photoIssues(){
   if(photoDay!==today)add('Photo','Photo not taken today','Photo was taken '+dmy(photoDay));
   return out;
 }
-function showResults(){
-  cur.serial='';cur.unit='HI-SCAN';cur.formDate='';cur.dose='';
-  cur.issues=photoIssues();
+/* ---------- form reader: runs on the phone with OpenCV (loaded once, then kept offline) ---------- */
+const FIELDS=[["engineer", "Engineer / Technician", "Top section", "line", 280, 271, 1090, 299, null], ["unittype", "Unit type", "Top section", "line", 250, 306, 580, 334, null], ["serial", "Serial number", "Top section", "line", 697, 306, 1010, 334, null], ["location", "Installation site / Location", "Top section", "line", 297, 340, 942, 368, null], ["customer", "Customer", "Top section", "line", 1022, 344, 1135, 372, null], ["l00", "Safety check carried out", "Left checklist", "box", 575, 393, 595, 410, null], ["l01", "Unit housing checked", "Left checklist", "box", 575, 424, 595, 441, null], ["l02", "Unit cleaned (outside and inside)", "Left checklist", "box", 575, 456, 595, 473, null], ["l03", "Light barrier cleaned and checked", "Left checklist", "box", 574, 487, 594, 504, null], ["l04", "Operating elements checked", "Left checklist", "box", 575, 518, 595, 535, null], ["l05", "PE wiring checked", "Left checklist", "box", 575, 550, 595, 567, null], ["l06", "Supply voltage checked", "Left checklist", "box", 574, 582, 594, 599, null], ["l07", "Emergency Stop keys checked", "Left checklist", "box", 574, 613, 594, 630, null], ["l08", "Interlock system checked", "Left checklist", "box", 574, 644, 594, 661, null], ["l09", "Lamp current monitor checked", "Left checklist", "box", 574, 675, 594, 692, null], ["l10", "Conveyor belts checked and cleaned", "Left checklist", "box", 575, 706, 595, 723, null], ["l11", "Safety roller at input and output checked", "Left checklist", "box", 575, 738, 595, 755, null], ["l12", "Non-motorized feed/discharge conveyors checked", "Left checklist", "box", 575, 769, 595, 786, null], ["l13", "Modular plastic belt conveyor checked", "Left checklist", "box", 575, 801, 595, 818, null], ["l14", "Drive shaft bearing lubricated", "Left checklist", "box", 575, 833, 595, 850, null], ["l15", "Roller conveyor checked", "Left checklist", "box", 575, 865, 595, 882, null], ["l16", "Turntable conveyor checked and lubricated", "Left checklist", "box", 573, 896, 593, 913, null], ["l17", "Motors checked", "Left checklist", "box", 573, 932, 593, 949, null], ["l18", "Motor oil changed", "Left checklist", "box", 573, 965, 593, 982, null], ["l19", "Driving chains checked and lubricated", "Left checklist", "box", 572, 999, 592, 1016, null], ["l20", "UPS unit checked and serviced", "Left checklist", "box", 571, 1032, 591, 1049, null], ["l21", "Frequency converter setting checked", "Left checklist", "box", 571, 1067, 591, 1084, null], ["l22", "Tracking of conveyor belts checked", "Left checklist", "box", 571, 1097, 591, 1114, null], ["l23", "Fans checked and filter mats checked", "Left checklist", "box", 571, 1126, 591, 1143, null], ["l24", "Unit configuration checked", "Left checklist", "box", 571, 1186, 591, 1203, null], ["l25", "Generate diagnosis report and rectify any procedure errors", "Left checklist", "box", 571, 1218, 591, 1235, null], ["r0", "Alignment of X-ray beams checked", "Right checklist", "box", 1073, 679, 1093, 696, null], ["r1", "Calibration and shutter units checked", "Right checklist", "box", 1073, 709, 1093, 726, null], ["r2", "Line signal and detector module checked", "Right checklist", "box", 1073, 742, 1093, 759, null], ["r3", "Monitor setting checked", "Right checklist", "box", 1073, 773, 1093, 790, null], ["r4", "Unit calibrated", "Right checklist", "box", 1073, 803, 1093, 820, null], ["g_heater_A", "Heater (X-rays off) – column A", "Generator values", "line", 806, 485, 856, 511, null], ["g_heater_B", "Heater (X-rays off) – column B", "Generator values", "line", 868, 485, 918, 511, null], ["g_heater_C", "Heater (X-rays off) – column C", "Generator values", "line", 930, 485, 980, 511, null], ["g_heater_D", "Heater (X-rays off) – column D", "Generator values", "line", 992, 485, 1042, 511, null], ["g_heatcur_A", "Heater current – column A", "Generator values", "line", 806, 547, 856, 573, null], ["g_heatcur_B", "Heater current – column B", "Generator values", "line", 868, 547, 918, 573, null], ["g_heatcur_C", "Heater current – column C", "Generator values", "line", 930, 547, 980, 573, null], ["g_heatcur_D", "Heater current – column D", "Generator values", "line", 992, 547, 1042, 573, null], ["g_anode_A", "Anode current – column A", "Generator values", "line", 806, 578, 856, 604, null], ["g_anode_B", "Anode current – column B", "Generator values", "line", 868, 578, 918, 604, null], ["g_anode_C", "Anode current – column C", "Generator values", "line", 930, 578, 980, 604, null], ["g_anode_D", "Anode current – column D", "Generator values", "line", 992, 578, 1042, 604, null], ["g_ht_A", "High tension – column A", "Generator values", "line", 806, 609, 856, 635, null], ["g_ht_B", "High tension – column B", "Generator values", "line", 868, 609, 918, 635, null], ["g_ht_C", "High tension – column C", "Generator values", "line", 930, 609, 980, 635, null], ["g_ht_D", "High tension – column D", "Generator values", "line", 992, 609, 1042, 635, null], ["counter", "Counter read off", "Counter", "box", 1074, 838, 1094, 855, null], ["bags", "Number of bags", "Counter", "line", 962, 858, 1150, 886, null], ["hours", "Working hours", "Counter", "line", 952, 890, 1142, 918, null], ["genhours", "Generator's working hours", "Counter", "line", 947, 921, 1142, 949, null], ["alarms", "Automatically detected / Number of alarms", "Counter", "line", 987, 944, 1145, 972, null], ["wire", "Wire detectability", "Functional test", "line", 887, 1013, 1083, 1041, null], ["steel", "Penetration of steel", "Functional test", "line", 887, 1037, 1130, 1065, null], ["grey", "Visible grey levels", "Functional test", "line", 887, 1062, 1148, 1090, null], ["rad_op", "Radiation – operator side", "Radiation test", "line", 838, 1092, 876, 1116, null], ["rad_other", "Radiation – other side", "Radiation test", "line", 1010, 1092, 1073, 1116, null], ["rad_entry", "Radiation – entry", "Radiation test", "line", 660, 1115, 723, 1137, null], ["rad_exit", "Radiation – exit", "Radiation test", "line", 834, 1115, 876, 1137, null], ["rad_avg", "Average external dose at 10 cm", "Radiation test", "line", 750, 1157, 812, 1181, null], ["rso", "RSO sign", "Radiation test", "line", 1010, 1159, 1082, 1183, null], ["online", "Online recording for all images (Yes/No)", "Recording", "line", 917, 1177, 1065, 1205, null], ["stored", "The image was stored since", "Recording", "line", 830, 1204, 1065, 1232, null], ["cond_y", "Perfect service condition – Yes", "Condition", "box", 555, 1315, 575, 1337, "cond"], ["cond_n", "Perfect service condition – No", "Condition", "box", 700, 1316, 720, 1338, "cond"], ["work_y", "Tested and working normally – Yes", "Condition", "box", 555, 1359, 575, 1381, "work"], ["work_n", "Tested and working normally – No", "Condition", "box", 700, 1360, 720, 1382, "work"], ["remarks", "Remarks", "Condition", "line", 150, 1394, 1078, 1422, null], ["eng_name", "Engineer name", "Signatures", "line", 300, 1424, 486, 1452, null], ["eng_sign", "Engineer signature", "Signatures", "line", 525, 1424, 692, 1452, null], ["eng_date", "Engineer date", "Signatures", "line", 780, 1424, 930, 1452, null], ["aud_name", "Auditor name", "Signatures", "line", 137, 1487, 356, 1515, null], ["aud_date", "Auditor date", "Signatures", "line", 406, 1487, 574, 1515, null], ["aud_sign", "Auditor signature", "Signatures", "line", 633, 1487, 758, 1515, null], ["ct_gid", "Customer type – GID", "Signatures", "box", 422, 1542, 441, 1557, "ctype"], ["ct_rsaf", "Customer type – RSAF", "Signatures", "box", 497, 1542, 515, 1557, "ctype"], ["ct_customs", "Customer type – Customs", "Signatures", "box", 598, 1542, 616, 1558, "ctype"], ["ct_others", "Customer type – Others", "Signatures", "line", 688, 1536, 792, 1562, null], ["cust_name", "Customer name", "Signatures", "line", 137, 1561, 356, 1589, null], ["cust_date", "Customer date", "Signatures", "line", 406, 1561, 570, 1589, null], ["cust_sign", "Customer signature", "Signatures", "line", 665, 1561, 884, 1589, null]];
+const RS=0.8, TPL_URL='form-hiscan.jpg', MODEL_URL='digits-model.json';
+const CV_URL='https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js';
+let cvP=null,tplP=null,modelP=null;
+function loadCv(){if(cvP)return cvP;cvP=new Promise((res,rej)=>{
+  const done=c=>{if(c&&c.Mat)res(c);else if(c)c.onRuntimeInitialized=()=>res(c)};
+  if(window.cv&&window.cv.Mat)return res(window.cv);
+  const s=document.createElement('script');s.src=CV_URL;s.async=true;
+  s.onload=()=>{try{const c=window.cv;if(c&&c.Mat)return res(c);if(c&&typeof c.then==='function'){c.then(m=>{try{delete m.then}catch(e){}window.cv=m;res(m)})}else done(c)}catch(e){rej(e)}};
+  s.onerror=()=>{cvP=null;rej(new Error('cv'))};document.head.appendChild(s)});return cvP}
+function loadModel(){if(modelP)return modelP;modelP=fetch(MODEL_URL).then(r=>{if(!r.ok)throw 0;return r.json()}).then(m=>{
+  const raw=Uint8Array.from(atob(m.w),c=>c.charCodeAt(0));const i8=new Int8Array(raw.buffer);let off=0;
+  m.L=m.layers.map(l=>{const W=new Float32Array(l.in*l.out);for(let i=0;i<W.length;i++)W[i]=i8[off+i]*l.scale;off+=l.in*l.out;return {n:l.in,o:l.out,W,b:Float32Array.from(l.bias)}});return m}).catch(e=>{modelP=null;throw e});return modelP}
+function predict(m,x){let h=x;m.L.forEach((l,li)=>{const o=new Float32Array(l.o);for(let j=0;j<l.o;j++)o[j]=l.b[j];for(let i=0;i<l.n;i++){const v=h[i];if(!v)continue;const r=i*l.o;for(let j=0;j<l.o;j++)o[j]+=v*l.W[r+j]}
+  if(li<m.L.length-1)for(let j=0;j<l.o;j++)o[j]=Math.max(0,o[j]);h=o});let mx=-1e9;for(const v of h)mx=Math.max(mx,v);let s=0;const p=h.map(v=>{const e=Math.exp(v-mx);s+=e;return e});return p.map(v=>v/s)}
+function inkMat(cv,g){ // dark marks relative to local paper brightness (handles shadows and the purple band)
+  const k=cv.Mat.ones(7,7,cv.CV_8U),bg=new cv.Mat();cv.dilate(g,bg,k);cv.blur(bg,bg,new cv.Size(25,25));
+  const out=new cv.Mat(g.rows,g.cols,cv.CV_8U);const a=g.data,b=bg.data,o=out.data;for(let i=0;i<a.length;i++)o[i]=a[i]<0.72*(b[i]+1)?255:0;
+  k.delete();bg.delete();return out}
+async function loadTemplate(cv){if(tplP)return tplP;tplP=(async()=>{
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=TPL_URL});
+  const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);
+  const rgba=cv.imread(c),T=new cv.Mat();cv.cvtColor(rgba,T,cv.COLOR_RGBA2GRAY);rgba.delete();
+  const Tink=inkMat(cv,T),Tdil=new cv.Mat(),Tdil3=new cv.Mat(),k5=cv.Mat.ones(5,5,cv.CV_8U),k3=cv.Mat.ones(3,3,cv.CV_8U);
+  cv.dilate(Tink,Tdil,k5);cv.dilate(Tink,Tdil3,k3);k5.delete();k3.delete();
+  const Ts=new cv.Mat();cv.resize(T,Ts,new cv.Size(0,0),0.75,0.75,cv.INTER_AREA);
+  const det=new cv.AKAZE();try{det.setThreshold(0.0008)}catch(e){}
+  const kp=new cv.KeyPointVector(),ds=new cv.Mat(),none=new cv.Mat();det.detectAndCompute(Ts,none,kp,ds);none.delete();Ts.delete();
+  return {T,Tink,Tdil,Tdil3,kp,ds,det,W:T.cols,H:T.rows}})().catch(e=>{tplP=null;throw e});return tplP}
+function search(cv,Tink,Pink,a,b,c,d,px,py,sr,ox,oy,W,H){
+  const ca=Math.max(0,a-px),cb=Math.max(0,b-py),cc=Math.min(W,c+px),cd=Math.min(H,d+py);
+  const sa=Math.max(0,ca+ox-sr),sb=Math.max(0,cb+oy-sr),sc=Math.min(W,cc+ox+sr),sd=Math.min(H,cd+oy+sr);
+  if(sc-sa<cc-ca||sd-sb<cd-cb)return [ox,oy,0];
+  const t=Tink.roi(new cv.Rect(ca,cb,cc-ca,cd-cb)),s=Pink.roi(new cv.Rect(sa,sb,sc-sa,sd-sb));
+  const tf=new cv.Mat(),sf=new cv.Mat(),r=new cv.Mat();t.convertTo(tf,cv.CV_32F);s.convertTo(sf,cv.CV_32F);
+  let out=[ox,oy,0];try{const mean=cv.mean(tf)[0];if(mean>0.5){cv.matchTemplate(sf,tf,r,cv.TM_CCOEFF_NORMED);const mm=cv.minMaxLoc(r);out=[mm.maxLoc.x+sa-ca,mm.maxLoc.y+sb-cb,mm.maxVal]}}catch(e){}
+  [t,s,tf,sf,r].forEach(m=>m.delete());return out}
+function countRes(cv,Pink,Tmask,a,b,w,h,dx,dy){ // marks in the photo that are not printed on the blank form
+  const W=Pink.cols,H=Pink.rows,P=Pink.data,T=Tmask.data;
+  const x0=Math.max(0,a,a+dx)-0,y0=Math.max(0,b,b+dy);const x1=Math.min(W,a+w,a+w+dx),y1=Math.min(H,b+h,b+h+dy);
+  const ww=Math.max(0,x1-x0),hh=Math.max(0,y1-y0);if(!ww||!hh)return {n:0,area:w*h};
+  const res=new cv.Mat(hh,ww,cv.CV_8U),R=res.data;
+  for(let y=0;y<hh;y++){const py=(y0+y+dy)*W,ty=(y0+y)*W;for(let x=0;x<ww;x++){const px=x0+x;R[y*ww+x]=(P[py+px+dx]&&!T[ty+px])?255:0}}
+  const k=cv.Mat.ones(2,2,cv.CV_8U);cv.morphologyEx(res,res,cv.MORPH_OPEN,k);k.delete();
+  return {n:cv.countNonZero(res),area:ww*hh,res}}
+/* --- handwritten dates --- */
+function normDigit(crop,w,h){ // crop: Uint8 0/255 -> 28x28 centered like MNIST
+  const s=20/Math.max(w,h),nw=Math.max(1,Math.round(w*s)),nh=Math.max(1,Math.round(h*s));const out=new Float32Array(784);
+  const tmp=new Float32Array(nw*nh);
+  for(let y=0;y<nh;y++)for(let x=0;x<nw;x++){ // area average
+    const x0=x/s,x1=(x+1)/s,y0=y/s,y1=(y+1)/s;let sum=0,cnt=0;
+    for(let yy=Math.floor(y0);yy<Math.min(h,Math.ceil(y1));yy++)for(let xx=Math.floor(x0);xx<Math.min(w,Math.ceil(x1));xx++){sum+=crop[yy*w+xx]/255;cnt++}
+    tmp[y*nw+x]=cnt?sum/cnt:0}
+  let ox=Math.floor((28-nw)/2),oy=Math.floor((28-nh)/2),m=0,mx=0,my=0;
+  for(let y=0;y<nh;y++)for(let x=0;x<nw;x++){const v=tmp[y*nw+x];m+=v;mx+=v*(x+ox);my+=v*(y+oy)}
+  const sx=m?Math.round(14-mx/m):0,sy=m?Math.round(14-my/m):0;
+  for(let y=0;y<nh;y++)for(let x=0;x<nw;x++){const X=x+ox+sx,Y=y+oy+sy;if(X>=0&&X<28&&Y>=0&&Y<28)out[Y*28+X]=tmp[y*nw+x]}
+  return out}
+function readDate(cv,model,res,today){
+  const lab=new cv.Mat(),st=new cv.Mat(),cen=new cv.Mat();const n=cv.connectedComponentsWithStats(res,lab,st,cen,8,cv.CV_32S);
+  let comps=[];for(let i=1;i<n;i++){const a=st.intAt(i,4);if(a>=6)comps.push([st.intAt(i,0),st.intAt(i,1),st.intAt(i,2),st.intAt(i,3),a])}
+  lab.delete();st.delete();cen.delete();comps.sort((p,q)=>p[0]-q[0]);
+  const g=[];for(const c of comps){const m=g[g.length-1];if(m){const ov=Math.min(m[0]+m[2],c[0]+c[2])-Math.max(m[0],c[0]);if(ov>0.5*Math.min(m[2],c[2])){const x0=Math.min(m[0],c[0]),y0=Math.min(m[1],c[1]),x1=Math.max(m[0]+m[2],c[0]+c[2]),y1=Math.max(m[1]+m[3],c[1]+c[3]);g[g.length-1]=[x0,y0,x1-x0,y1-y0,m[4]+c[4]];continue}}g.push(c)}
+  if(!g.length)return {state:'missing'};
+  const hs=g.map(c=>c[3]).sort((a,b)=>a-b),medh=hs[Math.floor(hs.length/2)];const W=res.cols;
+  const toks=g.map(([x,y,w,h,a])=>{
+    if(h<0.55*medh)return {p:null,sep:1};
+    const crop=new Uint8Array(w*h);let m00=0,m10=0,m01=0;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const v=res.data[(y+yy)*W+x+xx];crop[yy*w+xx]=v;if(v){m00++;m10+=xx;m01+=yy}}
+    let mu20=0,mu02=0,mu11=0;const cx=m10/m00,cy=m01/m00;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(crop[yy*w+xx]){const dx=xx-cx,dy=yy-cy;mu20+=dx*dx;mu02+=dy*dy;mu11+=dx*dy}
+    let lean=Math.abs(0.5*Math.atan2(2*mu11,mu20-mu02)*180/Math.PI);lean=Math.abs(90-lean);
+    const p=predict(model,normDigit(crop,w,h));const top=p.indexOf(Math.max(...p));
+    const sep=(lean>14&&w<0.9*h&&(top===1||top===7))?1:((lean>9&&top===1)?0.5:0);return {p,sep,top}});
+  const d=today.getDate(),mo=today.getMonth()+1,y=today.getFullYear(),c=new Set();
+  for(const dd of new Set([String(d),String(d).padStart(2,'0')]))for(const mm of new Set([String(mo),String(mo).padStart(2,'0')]))for(const yy of [String(y),String(y).slice(2)]){c.add(dd+'S'+mm+'S'+yy);c.add(yy+'S'+mm+'S'+dd)}
+  const ok=(t,ch)=>{if(ch==='S')return !t.p||t.sep>=0.5||Math.max(...t.p)<0.6;if(!t.p)return false;const v=t.p[+ch];return v>=0.2&&v>=0.4*Math.max(...t.p)};
+  // A date matches today when every character fits; one faint character is allowed if all the others are clear.
+  const strong=(t,ch)=>ch==='S'?ok(t,ch):(t.p&&t.p[+ch]>=0.4),weak=(t,ch)=>ch!=='S'&&t.p&&t.p[+ch]>=0.05;
+  for(const s of c){if(s.length!==toks.length)continue;const ch=[...s];if(ch.every((x,i)=>ok(toks[i],x)))return {state:'match'};
+    const bad=ch.map((x,i)=>strong(toks[i],x)?0:(weak(toks[i],x)?1:2));if(bad.every(v=>v<2)&&bad.filter(v=>v===1).length<=1)return {state:'match'}}
+  let conf=true;const opts=toks.map(t=>{if(!t.p)return ['/'];if(t.sep>=1)return t.top===1?['/','1']:['/'];if(t.top===1&&t.sep>=0.5)return ['1','/'];if(Math.max(...t.p)<0.97)conf=false;return [String(t.top)]});
+  if(conf&&opts.length<=12){const found=new Map();const rec=(i,acc)=>{if(i===opts.length){const parts=acc.split('/');if(parts.length!==3||parts.some(q=>!q))return;
+      let [a,b,cc]=parts.map(Number),D,M,Y;if(parts[0].length===4){Y=a;M=b;D=cc}else if((parts[2].length===2||parts[2].length===4)&&parts[0].length<=2&&parts[1].length<=2){D=a;M=b;Y=cc}else return;
+      if(Y<100)Y+=2000;const dt=new Date(Y,M-1,D);if(dt.getFullYear()===Y&&dt.getMonth()===M-1&&dt.getDate()===D)found.set(Y+'-'+M+'-'+D,[D,M,Y]);return}
+    for(const o of opts[i])rec(i+1,acc+o)};rec(0,'');
+    if(found.has(y+'-'+mo+'-'+d))return {state:'match'};
+    if(found.size===1){const [D,M,Y]=[...found.values()][0];return {state:'incorrect',value:pad(D)+'/'+pad(M)+'/'+Y}}}
+  return {state:'unreadable'}}
+/* --- main: photo -> list of alerts in form order --- */
+const BANDS=[[0,330],[330,800],[800,1010],[1010,99999]];
+async function readForm(photoUrl,progress){
+  progress('Getting the form reader ready…');
+  const cv=await loadCv();const [tp,model]=await Promise.all([loadTemplate(cv),loadModel()]);
+  progress('Reading the form…');await new Promise(r=>setTimeout(r,30));
+  const img=await loadImg(photoUrl);const sc=1400/Math.max(img.width,img.height);const cnv=document.createElement('canvas');cnv.width=Math.round(img.width*sc);cnv.height=Math.round(img.height*sc);cnv.getContext('2d').drawImage(img,0,0,cnv.width,cnv.height);
+  const rgba=cv.imread(cnv),g=new cv.Mat();cv.cvtColor(rgba,g,cv.COLOR_RGBA2GRAY);rgba.delete();
+  const gs=new cv.Mat();cv.resize(g,gs,new cv.Size(0,0),0.75,0.75,cv.INTER_AREA);
+  const kp=new cv.KeyPointVector(),ds=new cv.Mat(),none=new cv.Mat();tp.det.detectAndCompute(gs,none,kp,ds);none.delete();gs.delete();
+  const bf=new cv.BFMatcher(cv.NORM_HAMMING,false),mv=new cv.DMatchVectorVector();
+  let src=[],dst=[];if(ds.rows>0){bf.knnMatch(ds,tp.ds,mv,2);for(let i=0;i<mv.size();i++){const v=mv.get(i);if(v.size()<2)continue;const m=v.get(0),n=v.get(1);if(m.distance<0.75*n.distance){const a=kp.get(m.queryIdx).pt,b=tp.kp.get(m.trainIdx).pt;src.push(a.x/0.75,a.y/0.75);dst.push(b.x/0.75,b.y/0.75)}}}
+  bf.delete();mv.delete();kp.delete();ds.delete();
+  const fail=(why)=>{g.delete();return {ok:false,why}};
+  if(src.length/2<20)return fail('notfound');
+  const homog=(s,d)=>{const sm=cv.matFromArray(s.length/2,1,cv.CV_32FC2,s),dm=cv.matFromArray(d.length/2,1,cv.CV_32FC2,d),mask=new cv.Mat();const H=cv.findHomography(sm,dm,cv.RANSAC,4.0,mask);sm.delete();dm.delete();return {H,mask}};
+  const {H,mask}=homog(src,dst);if(H.empty()){H.delete();mask.delete();return fail('notfound')}
+  const is=[],id=[];for(let i=0;i<mask.rows;i++)if(mask.data[i]){is.push(src[2*i],src[2*i+1]);id.push(dst[2*i],dst[2*i+1])}mask.delete();
+  if(is.length/2<20){H.delete();return fail('notfound')}
+  const inks=BANDS.map(([a,b])=>{const s2=[],d2=[];for(let i=0;i<id.length;i+=2)if(id[i+1]>=a-60&&id[i+1]<b+60){s2.push(is[i],is[i+1]);d2.push(id[i],id[i+1])}
+    let Hb=H,own=null;if(s2.length/2>=12){const r=homog(s2,d2);let inl=0;for(let i=0;i<r.mask.rows;i++)if(r.mask.data[i])inl++;r.mask.delete();if(!r.H.empty()&&inl>=10){Hb=r.H;own=r.H}else r.H.delete()}
+    const w=new cv.Mat();cv.warpPerspective(g,w,Hb,new cv.Size(tp.W,tp.H),cv.INTER_LINEAR,cv.BORDER_CONSTANT,new cv.Scalar(255));const ik=inkMat(cv,w);w.delete();own&&own.delete();return ik});
+  H.delete();g.delete();
+  const bandOf=y=>{for(let i=0;i<BANDS.length;i++)if(y>=BANDS[i][0]&&y<BANDS[i][1])return i;return BANDS.length-1};
+  const raw={},dates={};const today=new Date();
+  for(const [k,l,sec,kind,x1,y1,x2,y2] of FIELDS){
+    const a=Math.round(x1*RS),b=Math.round(y1*RS),c=Math.round(x2*RS),d=Math.round(y2*RS);const P=inks[bandOf((b+d)/2)];
+    // Small local corrections only when clearly better than staying put (rows repeat, so big jumps are risky).
+    let dx=0,dy=0;const z1=search(cv,tp.Tink,P,a,b,c,d,110,45,0,0,0,tp.W,tp.H)[2];
+    const [cx,cy,m1]=search(cv,tp.Tink,P,a,b,c,d,110,45,16,0,0,tp.W,tp.H);if(m1>=0.3&&m1>z1+0.1){dx=cx;dy=cy}
+    const z2=search(cv,tp.Tink,P,a,b,c,d,24,24,0,dx,dy,tp.W,tp.H)[2];
+    const [fx,fy,m2]=search(cv,tp.Tink,P,a,b,c,d,24,24,5,dx,dy,tp.W,tp.H);if(m2>=0.3&&m2>z2+0.05){dx=fx;dy=fy}
+    const E=kind==='box'?5:0;const r=countRes(cv,P,kind==='box'?tp.Tdil3:tp.Tdil,a-E,b-E,c-a+2*E,d-b+2*E,dx,dy);r.res&&r.res.delete();
+    raw[k]=kind==='box'?r.n>=32:r.n>=Math.max(15,Math.min(60,0.012*r.area));
+    if(k.endsWith('_date')&&raw[k]){const e2=k==='eng_date'?26:12;const rr=countRes(cv,P,tp.Tdil3,a,b-6,c-a+e2,d-b+10,dx,dy);if(rr.res){dates[k]=readDate(cv,model,rr.res,today);rr.res.delete()}}
+  }
+  inks.forEach(m=>m.delete());
+  // turn raw marks into alerts, one per field, in the form's order
+  const alerts=[],seen=new Set();
+  for(const [k,l,sec,kind,,,,,grp] of FIELDS){
+    if(grp==='cond'||grp==='work'){if(seen.has(grp))continue;seen.add(grp);const y=raw[grp+'_y'],n=raw[grp+'_n'];const nm=grp==='cond'?'Unit in perfect service condition (Yes/No)':'Tested and working normally (Yes/No)';
+      if(!y&&!n)alerts.push({kind:'Unchecked',label:nm,detail:'Neither Yes nor No is ticked'});else if(y&&n)alerts.push({kind:'Incorrect',label:nm,detail:'Both Yes and No are ticked'});continue}
+    if(grp==='ctype'||k==='ct_others'){if(seen.has('ctype'))continue;seen.add('ctype');if(!(raw.ct_gid||raw.ct_rsaf||raw.ct_customs||raw.ct_others))alerts.push({kind:'Unchecked',label:'Customer type (GID / RSAF / Customs / Others)',detail:'No option ticked'});continue}
+    if(!raw[k]){alerts.push({kind:kind==='box'?'Unchecked':'Missing',label:l,detail:''});continue}
+    if(dates[k]){const r=dates[k];if(r.state==='incorrect')alerts.push({kind:'Incorrect',label:l,detail:'Not today’s date (looks like '+r.value+') · must be '+dmy(ymd(today))});else if(r.state==='unreadable')alerts.push({kind:'Unreadable',label:l,detail:'Could not read the date clearly. Please check it is today, '+dmy(ymd(today))})}
+  }
+  return {ok:true,alerts}}
+
+async function showResults(){
+  cur.serial='';cur.unit='HI-SCAN';cur.formDate='';cur.dose='';cur.issues=null;
   $('resMeta').textContent='HI-SCAN PM Report · '+fmtTime(cur.taken);
-  const n=cur.issues.length;
-  $('resTitle').textContent=n?n+(n===1?' alert':' alerts'):'Photo is clear';
+  $('resTitle').textContent='Checking…';$('resTitle').style.color='var(--pri)';
+  $('resList').innerHTML=`<img class="shot" src="${cur.photo}" alt="Captured report photo"><div class="card" id="readMsg" style="text-align:center;font-weight:600">Getting the form reader ready…</div>`;
+  $('swipe').disabled=true;$('swipe').value=0;go('res');
+  const issues=photoIssues();
+  try{
+    const r=await readForm(cur.photo,m=>{const e=$('readMsg');if(e)e.textContent=m});
+    if(!r.ok)issues.push({kind:'Photo',label:'Form not recognised',detail:'Retake with the whole page in view, flat and in focus'});
+    else issues.push(...r.alerts);
+  }catch(e){issues.push({kind:'Photo',label:'Form reader could not start',detail:navigator.onLine===false?'Connect to the internet once so the reader can be saved on this phone, then retake':'Please retake the photo'})}
+  cur.issues=issues;const n=issues.length;
+  $('resTitle').textContent=n?n+(n===1?' alert':' alerts'):'All complete';
   $('resTitle').style.color=n?'var(--bad)':'var(--ok)';
-  $('resList').innerHTML=`<img class="shot" src="${cur.photo}" alt="Captured report photo">`+(n?cur.issues.map(issueRow).join(''):'')+
-    '<div class="card" style="background:var(--lav);border:0;font-size:14px;line-height:1.5"><b>Field alerts are on the way.</b> The next version reads every box, field, signature and date from this photo and lists each one that is empty or wrong. Right now only the photo itself is checked.</div>';
-  $('swipe').value=0;go('res');
+  $('resList').innerHTML=`<img class="shot" src="${cur.photo}" alt="Captured report photo">`+(n?issues.map(issueRow).join(''):'<div class="empty">Every field is filled, every box ticked and the dates are today.</div>');
+  $('swipe').disabled=false;$('swipe').value=0;
 }
 const sw=$('swipe');
 sw.addEventListener('input',()=>{if(+sw.value>=92){sw.value=100;$('ovDecide').hidden=false}});
@@ -441,7 +584,7 @@ function showReport(r,fresh){
   shown=r;const n=r.issues.length;
   $('repHead').innerHTML=`<h1>${fresh?'Report saved':'Report'}</h1><div style="margin-top:6px">${n?pill(n+(n===1?' alert':' alerts'),'warn'):pill('No alerts','ok')}</div>`;
   $('repName').textContent=r.name+'.pdf';
-  $('repMeta').textContent='Checked by '+(r.checker||'—')+' · '+fmtTime(r.created);
+  $('repMeta').textContent='Checked '+fmtTime(r.created);
   $('repIssCap').textContent=n?'ALERTS':'';
   $('repIss').innerHTML=r.issues.map(issueRow).join('');
   $('repImg').src=r.photo;paintPdfState(r);go('rep');
@@ -459,7 +602,7 @@ async function makePdf(r){
   doc.setTextColor(255,255,255);doc.setFontSize(10);doc.text('PM Report Check',198,18,{align:'right'});
   doc.setTextColor(16,24,43);doc.setFontSize(16);doc.setFont('helvetica','bold');doc.text(r.template||'HI-SCAN PM Report',12,44);
   doc.setFontSize(10);doc.setFont('helvetica','normal');
-  const meta=[['File',r.name],['Serial number',r.serial||'—'],['Unit type',r.unit||'—'],['Date on form',r.formDate?dmy(r.formDate):'—'],['Photo taken',fmtTime(r.taken)],['Checked by',r.checker||'—'],['Checked on',fmtTime(r.created)],['Result',r.issues.length?r.issues.length+' alert(s)':'No photo alerts (field reading coming next)']];
+  const meta=[['File',r.name],['Serial number',r.serial||'—'],['Unit type',r.unit||'—'],['Date on form',r.formDate?dmy(r.formDate):'—'],['Photo taken',fmtTime(r.taken)],['Checked on',fmtTime(r.created)],['Result',r.issues.length?r.issues.length+' alert(s)':'No photo alerts (field reading coming next)']];
   let y=54;meta.forEach(([k,v])=>{doc.setTextColor(85,92,112);doc.text(k,12,y);doc.setTextColor(16,24,43);doc.text(String(v),55,y);y+=6.5});
   y+=4;doc.setDrawColor(226,224,236);doc.line(12,y,198,y);y+=8;
   doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(r.issues.length?'Alerts':'No alerts',12,y);y+=7;doc.setFontSize(10);
@@ -483,7 +626,7 @@ $('shareBtn').addEventListener('click',async()=>{if(!shown)return;
 /* ---------- offline install (only when hosted on its own site) ---------- */
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 /* ---------- start ---------- */
-if(user)lock();else go('setup');
+lock();
 }
 </script>
 </body>
