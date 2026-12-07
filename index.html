@@ -89,7 +89,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
   <p id="pinMsg" style="text-align:center;min-height:24px;color:#FFB4A8"></p>
   <div class="keys" id="keys"></div>
   <p style="text-align:center;font-size:13px;margin-top:auto" id="whoPin"></p>
-  <p style="text-align:center;font-size:12px;color:#9FB0D0">Version 6 · 7 Dec 2026</p>
+  <p style="text-align:center;font-size:12px;color:#9FB0D0">Version 7 · 7 Dec 2026</p>
 </section>
 
 <!-- HOME -->
@@ -104,7 +104,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
   </div>
   <div class="pad">
     <input id="search" class="f" type="search" placeholder="Search serial, unit or date" aria-label="Search reports">
-    <div class="row"><div class="cap">HISTORY ON THIS PHONE</div><span class="lbl" style="font-size:12px;font-weight:400">v6</span></div>
+    <div class="row"><div class="cap">HISTORY ON THIS PHONE</div><span class="lbl" style="font-size:12px;font-weight:400">v7</span></div>
     <div class="hist" id="hist"></div>
   </div>
 </section>
@@ -225,7 +225,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
 </div></div>
 <div class="ov" id="ovConfirm" hidden><div class="dlg">
   <h2>Are you sure?</h2>
-  <div class="lbl">The report will be saved with these issues:</div>
+  <div class="lbl">The report will be saved with these alerts:</div>
   <div id="confList" style="overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:14px"></div>
   <div class="grid2"><button class="btn out" id="confNo">Cancel</button><button class="btn" id="confYes">Yes, save</button></div>
 </div></div>
@@ -288,7 +288,7 @@ async function renderHome(){
   $('hello').textContent='Hello, '+(user||'');
   const q=$('search').value.trim().toLowerCase();
   const list=(await allReports()).sort((a,b)=>b.created-a.created).filter(r=>!q||(r.name+' '+r.serial+' '+r.unit+' '+r.formDate).toLowerCase().includes(q));
-  $('hist').innerHTML=list.length?list.map(r=>`<button data-id="${esc(r.id)}"><span class="nm">${esc(r.name)}</span><span class="row lbl"><span>${esc(fmtTime(r.created))}</span>${r.issues.length?pill(r.issues.length+(r.issues.length===1?' issue':' issues'),'warn'):pill('All clear','ok')}</span></button>`).join('')
+  $('hist').innerHTML=list.length?list.map(r=>`<button data-id="${esc(r.id)}"><span class="nm">${esc(r.name)}</span><span class="row lbl"><span>${esc(fmtTime(r.created))}</span>${r.issues.length?pill(r.issues.length+(r.issues.length===1?' alert':' alerts'),'warn'):pill('No alerts','ok')}</span></button>`).join('')
     :`<div class="empty">${q?'No reports match your search.':'No reports yet. Tap <b>New check</b> to photograph your first PM report.'}</div>`;
 }
 $('search').addEventListener('input',renderHome);
@@ -343,7 +343,7 @@ function onFile(fromCam){return async e=>{
   const sharp=n?m2/n-(m/n)**2:0;
   const taken=fromCam?Date.now():(f.lastModified||Date.now());
   $('toast').hidden=true;
-  cur={photo,mean,sharp,taken,fromCam,answers:{}};startReview();
+  cur={photo,mean,sharp,taken,fromCam,answers:{}};showResults();
 }}
 $('camIn').addEventListener('change',onFile(true));
 $('galIn').addEventListener('change',onFile(false));
@@ -386,15 +386,27 @@ function computeIssues(){
   return out.map(({pos,...r})=>r);
 }
 function issueRow(i){return `<div class="iss">${pill(i.kind,KIND[i.kind]||'warn')}<div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:14px">${esc(i.label)}</span><span class="lbl" style="font-weight:400;font-size:12.5px">${esc(i.detail)}</span></div></div>`}
-$('runBtn').addEventListener('click',()=>{
-  cur.serial=$('fSerial').value.trim();cur.unit=$('fUnit').value.trim()||'HI-SCAN';cur.formDate=$('fDate').value;cur.dose=$('fDose').value;
-  cur.issues=computeIssues();
-  $('resMeta').textContent=cur.unit+(cur.serial?' · SN '+cur.serial:'');
-  const n=cur.issues.length;$('resTitle').textContent=n?n+(n===1?' issue found':' issues found'):'All clear';
+// Alerts only: nothing to fill in. This version checks the photo; reading each form field is added next.
+function photoIssues(){
+  const out=[];const add=(kind,label,detail)=>out.push({kind,label,detail:detail||''});
+  const photoDay=ymd(new Date(cur.taken)),today=ymd(new Date());
+  if(cur.mean<70)add('Photo','Photo too dark','Retake in better light');
+  else if(cur.mean>238)add('Photo','Photo washed out','Avoid glare or flash on the page');
+  if(cur.sharp<25)add('Photo','Photo may be blurry','Hold steady and retake');
+  if(photoDay!==today)add('Photo','Photo not taken today','Photo was taken '+dmy(photoDay));
+  return out;
+}
+function showResults(){
+  cur.serial='';cur.unit='HI-SCAN';cur.formDate='';cur.dose='';
+  cur.issues=photoIssues();
+  $('resMeta').textContent='HI-SCAN PM Report · '+fmtTime(cur.taken);
+  const n=cur.issues.length;
+  $('resTitle').textContent=n?n+(n===1?' alert':' alerts'):'Photo is clear';
   $('resTitle').style.color=n?'var(--bad)':'var(--ok)';
-  $('resList').innerHTML=n?cur.issues.map(issueRow).join(''):'<div class="empty">Nothing missing or incorrect. Swipe to finish.</div>';
+  $('resList').innerHTML=`<img class="shot" src="${cur.photo}" alt="Captured report photo">`+(n?cur.issues.map(issueRow).join(''):'')+
+    '<div class="card" style="background:var(--lav);border:0;font-size:14px;line-height:1.5"><b>Field alerts are on the way.</b> The next version reads every box, field, signature and date from this photo and lists each one that is empty or wrong. Right now only the photo itself is checked.</div>';
   $('swipe').value=0;go('res');
-});
+}
 const sw=$('swipe');
 sw.addEventListener('input',()=>{if(+sw.value>=92){sw.value=100;$('ovDecide').hidden=false}});
 const swReset=()=>{if($('ovDecide').hidden)sw.value=0};
@@ -411,7 +423,7 @@ $('confYes').addEventListener('click',()=>{$('ovConfirm').hidden=true;save()});
 const clean=s=>s.replace(/[^A-Za-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');
 async function save(){
   const day=ymd(new Date(cur.taken));
-  let base='SN'+(clean(cur.serial)||'UNKNOWN')+'_'+(clean(cur.unit)||'HI-SCAN')+'_'+day;
+  const tk=new Date(cur.taken);let base=(cur.serial?'SN'+clean(cur.serial)+'_':'')+'HI-SCAN_'+day+'_'+pad(tk.getHours())+pad(tk.getMinutes());
   const ex=await allReports();let name=base,i=2;while(ex.some(r=>r.name===name))name=base+'_'+(i++);
   const r={id:String(Date.now())+Math.random().toString(36).slice(2,7),name,created:Date.now(),taken:cur.taken,checker:user,serial:cur.serial,unit:cur.unit,formDate:cur.formDate,dose:cur.dose,template:'HI-SCAN PM Report',issues:cur.issues,photo:cur.photo};
   await putReport(r);cur=null;showReport(r,true);
@@ -419,10 +431,10 @@ async function save(){
 let shown=null;
 function showReport(r,fresh){
   shown=r;const n=r.issues.length;
-  $('repHead').innerHTML=`<h1>${fresh?'Report saved':'Report'}</h1><div style="margin-top:6px">${n?pill(n+(n===1?' issue':' issues'),'warn'):pill('All clear','ok')}</div>`;
+  $('repHead').innerHTML=`<h1>${fresh?'Report saved':'Report'}</h1><div style="margin-top:6px">${n?pill(n+(n===1?' alert':' alerts'),'warn'):pill('No alerts','ok')}</div>`;
   $('repName').textContent=r.name+'.pdf';
   $('repMeta').textContent='Checked by '+(r.checker||'—')+' · '+fmtTime(r.created);
-  $('repIssCap').textContent=n?'ISSUES':'';
+  $('repIssCap').textContent=n?'ALERTS':'';
   $('repIss').innerHTML=r.issues.map(issueRow).join('');
   $('repImg').src=r.photo;go('rep');
 }
@@ -439,10 +451,10 @@ async function makePdf(r){
   doc.setTextColor(255,255,255);doc.setFontSize(10);doc.text('PM Report Check',198,18,{align:'right'});
   doc.setTextColor(16,24,43);doc.setFontSize(16);doc.setFont('helvetica','bold');doc.text(r.template||'HI-SCAN PM Report',12,44);
   doc.setFontSize(10);doc.setFont('helvetica','normal');
-  const meta=[['File',r.name],['Serial number',r.serial||'—'],['Unit type',r.unit||'—'],['Date on form',r.formDate?dmy(r.formDate):'—'],['Photo taken',fmtTime(r.taken)],['Checked by',r.checker||'—'],['Checked on',fmtTime(r.created)],['Result',r.issues.length?r.issues.length+' issue(s)':'All clear']];
+  const meta=[['File',r.name],['Serial number',r.serial||'—'],['Unit type',r.unit||'—'],['Date on form',r.formDate?dmy(r.formDate):'—'],['Photo taken',fmtTime(r.taken)],['Checked by',r.checker||'—'],['Checked on',fmtTime(r.created)],['Result',r.issues.length?r.issues.length+' alert(s)':'No photo alerts (field reading coming next)']];
   let y=54;meta.forEach(([k,v])=>{doc.setTextColor(85,92,112);doc.text(k,12,y);doc.setTextColor(16,24,43);doc.text(String(v),55,y);y+=6.5});
   y+=4;doc.setDrawColor(226,224,236);doc.line(12,y,198,y);y+=8;
-  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(r.issues.length?'Issues':'No issues found',12,y);y+=7;doc.setFontSize(10);
+  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(r.issues.length?'Alerts':'No alerts',12,y);y+=7;doc.setFontSize(10);
   r.issues.forEach(i=>{if(y>280){doc.addPage();y=20}const bad=(KIND[i.kind]||'warn')==='bad';doc.setFont('helvetica','bold');doc.setTextColor(bad?180:162,bad?35:74,bad?24:5);doc.text(i.kind,12,y);doc.setTextColor(16,24,43);doc.text(doc.splitTextToSize(i.label,140),45,y);doc.setFont('helvetica','normal');if(i.detail){doc.setTextColor(85,92,112);y+=5;doc.text(doc.splitTextToSize(i.detail,140),45,y)}y+=7.5});
   doc.addPage();const p=doc.getImageProperties(r.photo);const mw=186,mh=265;const s=Math.min(mw/p.width,mh/p.height);
   doc.setTextColor(85,92,112);doc.text('Photo of the report',12,14);doc.addImage(r.photo,'JPEG',12+(mw-p.width*s)/2,20,p.width*s,p.height*s);
