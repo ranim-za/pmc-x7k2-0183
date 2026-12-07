@@ -357,6 +357,7 @@ const ITEMS=[
  ['online','Online recording + image stored since filled','Missing','Online recording fields'],
  ['cond','"Perfect service condition": Yes or No ticked','Unchecked','Perfect service condition Yes/No'],
  ['work','"Tested and working normally": Yes or No ticked','Unchecked','Tested & working Yes/No'],
+ ['remarks','Remarks line filled','Missing','Remarks'],
  ['eng','Engineer: name, signature, date','Missing','Engineer name / signature / date'],
  ['aud','Auditor: name, date, signature','Missing','Auditor name / date / signature'],
  ['ctype','Customer type ticked (GID / RSAF / Customs / Others)','Unchecked','Customer type'],
@@ -377,20 +378,23 @@ $('allOk').addEventListener('click',()=>{ITEMS.forEach(([k])=>{if(!cur.answers[k
 $('retake1').addEventListener('click',()=>go('cap'));
 
 /* ---------- results ---------- */
+// Order = where each part sits on the printed form, top to bottom. Photo problems come first.
+const PAGE_ORDER={top:10,left:20,gen:30,right:40,counter:50,func:60,rad:70,online:80,cond:90,work:100,remarks:105,eng:110,aud:120,ctype:130,cust:140};
 function computeIssues(){
-  const out=[];const add=(kind,label,detail)=>out.push({kind,label,detail:detail||''});
+  const out=[];const add=(pos,kind,label,detail)=>out.push({pos,kind,label,detail:detail||''});
   const photoDay=ymd(new Date(cur.taken)),today=ymd(new Date());
-  if(cur.mean<70)add('Photo','Photo too dark','Retake in better light');
-  else if(cur.mean>238)add('Photo','Photo washed out','Avoid glare or flash on the page');
-  if(cur.sharp<25)add('Photo','Photo may be blurry','Hold steady and retake');
-  if(photoDay!==today)add('Incorrect','Photo date','Photo was taken '+dmy(photoDay)+', not today');
+  if(cur.mean<70)add(1,'Photo','Photo too dark','Retake in better light');
+  else if(cur.mean>238)add(1,'Photo','Photo washed out','Avoid glare or flash on the page');
+  if(cur.sharp<25)add(2,'Photo','Photo may be blurry','Hold steady and retake');
+  if(photoDay!==today)add(3,'Incorrect','Photo date','Photo was taken '+dmy(photoDay)+', not today');
   const serial=$('fSerial').value.trim(),date=$('fDate').value,dose=$('fDose').value;
-  if(!serial)add('Missing','Serial number','Not entered from the form');
-  if(!date)add('Missing','Date','Date on the form not entered');
-  else if(date!==today)add('Incorrect','Date','Form says '+dmy(date)+' · must be today, '+dmy(today));
-  if(dose!==''&&Number(dose)>2)add('Out of range','External dose '+dose+' µSv/h','Max limit is 2 µSv/h');
-  ITEMS.forEach(([k,l,kind,issue])=>{const v=cur.answers[k];if(v==='n')add(kind,issue,l);else if(!v)add('Not reviewed',issue,'Not marked OK or Issue')});
-  return out;
+  if(!serial)add(11,'Missing','Serial number','Not entered from the form');
+  if(dose!==''&&Number(dose)>2)add(71,'Out of range','External dose '+dose+' µSv/h','Max limit is 2 µSv/h');
+  if(!date)add(111,'Missing','Date','Date on the form not entered');
+  else if(date!==today)add(111,'Incorrect','Date','Form says '+dmy(date)+' · must be today, '+dmy(today));
+  ITEMS.forEach(([k,l,kind,issue])=>{const v=cur.answers[k];const pos=PAGE_ORDER[k]||200;if(v==='n')add(pos,kind,issue,l);else if(!v)add(pos,'Not reviewed',issue,'Not marked OK or Issue')});
+  out.sort((a,b)=>a.pos-b.pos);
+  return out.map(({pos,...r})=>r);
 }
 function issueRow(i){return `<div class="iss">${pill(i.kind,KIND[i.kind]||'warn')}<div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:14px">${esc(i.label)}</span><span class="lbl" style="font-weight:400;font-size:12.5px">${esc(i.detail)}</span></div></div>`}
 $('runBtn').addEventListener('click',()=>{
