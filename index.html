@@ -89,7 +89,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
   <p id="pinMsg" style="text-align:center;min-height:24px;color:#FFB4A8"></p>
   <div class="keys" id="keys"></div>
   <p style="text-align:center;font-size:13px;margin-top:auto" id="whoPin"></p>
-  <p style="text-align:center;font-size:12px;color:#9FB0D0">Version 10 · 7 Dec 2026</p>
+  <p style="text-align:center;font-size:12px;color:#9FB0D0">Version 11 · 7 Dec 2026</p>
 </section>
 
 <!-- HOME -->
@@ -104,7 +104,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
   </div>
   <div class="pad">
     <input id="search" class="f" type="search" placeholder="Search serial, unit or date" aria-label="Search reports">
-    <div class="row"><div class="cap">HISTORY ON THIS PHONE</div><span class="lbl" style="font-size:12px;font-weight:400">v10</span></div>
+    <div class="row"><div class="cap">HISTORY ON THIS PHONE</div><span class="lbl" style="font-size:12px;font-weight:400">v11</span></div>
     <div class="hist" id="hist"></div>
   </div>
 </section>
@@ -412,9 +412,9 @@ function loadModel(){if(modelP)return modelP;modelP=fetch(MODEL_URL).then(r=>{if
   m.L=m.layers.map(l=>{const W=new Float32Array(l.in*l.out);for(let i=0;i<W.length;i++)W[i]=i8[off+i]*l.scale;off+=l.in*l.out;return {n:l.in,o:l.out,W,b:Float32Array.from(l.bias)}});return m}).catch(e=>{modelP=null;throw e});return modelP}
 function predict(m,x){let h=x;m.L.forEach((l,li)=>{const o=new Float32Array(l.o);for(let j=0;j<l.o;j++)o[j]=l.b[j];for(let i=0;i<l.n;i++){const v=h[i];if(!v)continue;const r=i*l.o;for(let j=0;j<l.o;j++)o[j]+=v*l.W[r+j]}
   if(li<m.L.length-1)for(let j=0;j<l.o;j++)o[j]=Math.max(0,o[j]);h=o});let mx=-1e9;for(const v of h)mx=Math.max(mx,v);let s=0;const p=h.map(v=>{const e=Math.exp(v-mx);s+=e;return e});return p.map(v=>v/s)}
-function inkMat(cv,g){ // dark marks relative to local paper brightness (handles shadows and the purple band)
-  const k=cv.Mat.ones(7,7,cv.CV_8U),bg=new cv.Mat();cv.dilate(g,bg,k);cv.blur(bg,bg,new cv.Size(25,25));
-  const out=new cv.Mat(g.rows,g.cols,cv.CV_8U);const a=g.data,b=bg.data,o=out.data;for(let i=0;i<a.length;i++)o[i]=a[i]<0.72*(b[i]+1)?255:0;
+function inkMat(cv,g,kk=7,bl=25,thr=0.72){ // dark marks relative to local paper brightness (handles shadows and the purple band)
+  const k=cv.Mat.ones(kk,kk,cv.CV_8U),bg=new cv.Mat();cv.dilate(g,bg,k);cv.blur(bg,bg,new cv.Size(bl,bl));
+  const out=new cv.Mat(g.rows,g.cols,cv.CV_8U);const a=g.data,b=bg.data,o=out.data;for(let i=0;i<a.length;i++)o[i]=a[i]<thr*(b[i]+1)?255:0;
   k.delete();bg.delete();return out}
 async function loadTemplate(cv){if(tplP)return tplP;tplP=(async()=>{
   const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=TPL_URL});
@@ -457,10 +457,11 @@ function normDigit(crop,w,h){ // crop: Uint8 0/255 -> 28x28 centered like MNIST
   return out}
 function readDate(cv,model,res,today){
   const lab=new cv.Mat(),st=new cv.Mat(),cen=new cv.Mat();const n=cv.connectedComponentsWithStats(res,lab,st,cen,8,cv.CV_32S);
-  let comps=[];for(let i=1;i<n;i++){const a=st.intAt(i,4);if(a>=6)comps.push([st.intAt(i,0),st.intAt(i,1),st.intAt(i,2),st.intAt(i,3),a])}
+  let comps=[];for(let i=1;i<n;i++){const a=st.intAt(i,4);if(a>=40)comps.push([st.intAt(i,0),st.intAt(i,1),st.intAt(i,2),st.intAt(i,3),a])}
   lab.delete();st.delete();cen.delete();comps=comps.filter(c=>c[1]+c[3]>res.rows*0.5);comps.sort((p,q)=>p[0]-q[0]);
-  const g=[];for(const c of comps){const m=g[g.length-1];if(m){const ov=Math.min(m[0]+m[2],c[0]+c[2])-Math.max(m[0],c[0]);if(ov>0.5*Math.min(m[2],c[2])){const x0=Math.min(m[0],c[0]),y0=Math.min(m[1],c[1]),x1=Math.max(m[0]+m[2],c[0]+c[2]),y1=Math.max(m[1]+m[3],c[1]+c[3]);g[g.length-1]=[x0,y0,x1-x0,y1-y0,m[4]+c[4]];continue}}g.push(c)}
+  const g=[];for(const c of comps){const m=g[g.length-1];if(m){const ov=Math.min(m[0]+m[2],c[0]+c[2])-Math.max(m[0],c[0]);const inside=(u,v)=>{const cx=u[0]+u[2]/2;return cx>=v[0]-6&&cx<=v[0]+v[2]+6&&Math.max(u[2],u[3])<0.5*v[3]};if(ov>0.5*Math.min(m[2],c[2])||inside(c,m)||inside(m,c)){const x0=Math.min(m[0],c[0]),y0=Math.min(m[1],c[1]),x1=Math.max(m[0]+m[2],c[0]+c[2]),y1=Math.max(m[1]+m[3],c[1]+c[3]);g[g.length-1]=[x0,y0,x1-x0,y1-y0,m[4]+c[4]];continue}}g.push(c)}
   if(!g.length)return {state:'missing'};
+  const cut=g.some(c=>c[0]+c[2]>=res.cols-3); // writing runs past the edge: never call it wrong, it may be cut off
   const hs=g.map(c=>c[3]).sort((a,b)=>a-b),medh=hs[Math.floor(hs.length/2)];const W=res.cols;
   const toks=g.map(([x,y,w,h,a])=>{
     if(h<0.55*medh)return {p:null,sep:1};
@@ -471,13 +472,13 @@ function readDate(cv,model,res,today){
     const sep=(lean>14&&w<0.9*h&&(top===1||top===7))?1:((lean>9&&top===1)?0.5:0);return {p,sep,top}});
   const d=today.getDate(),mo=today.getMonth()+1,y=today.getFullYear(),c=new Set();
   for(const dd of new Set([String(d),String(d).padStart(2,'0')]))for(const mm of new Set([String(mo),String(mo).padStart(2,'0')]))for(const yy of [String(y),String(y).slice(2)]){c.add(dd+'S'+mm+'S'+yy);c.add(yy+'S'+mm+'S'+dd)}
-  const ok=(t,ch)=>{if(ch==='S')return !t.p||t.sep>=0.5||Math.max(...t.p)<0.6;if(!t.p)return false;const v=t.p[+ch];return v>=0.2&&v>=0.4*Math.max(...t.p)};
+  const ok=(t,ch)=>{if(ch==='S')return !t.p||t.sep>=0.5||t.top===1||Math.max(...t.p)<0.6;if(!t.p)return false;const v=t.p[+ch];return v>=0.2&&v>=0.4*Math.max(...t.p)};
   // A date matches today when every character fits; one faint character is allowed if all the others are clear.
   const strong=(t,ch)=>ch==='S'?ok(t,ch):(t.p&&t.p[+ch]>=0.4),weak=(t,ch)=>ch!=='S'&&t.p&&t.p[+ch]>=0.05;
   for(const s of c){if(s.length!==toks.length)continue;const ch=[...s];if(ch.every((x,i)=>ok(toks[i],x)))return {state:'match'};
     const bad=ch.map((x,i)=>strong(toks[i],x)?0:(weak(toks[i],x)?1:2));if(bad.every(v=>v<2)&&bad.filter(v=>v===1).length<=1)return {state:'match'}}
-  let conf=true;const opts=toks.map(t=>{if(!t.p)return ['/'];if(t.sep>=1)return t.top===1?['/','1']:['/'];if(t.top===1&&t.sep>=0.5)return ['1','/'];if(Math.max(...t.p)<0.97)conf=false;return [String(t.top)]});
-  if(conf&&opts.length<=12){const found=new Map();const rec=(i,acc)=>{if(i===opts.length){const parts=acc.split('/');if(parts.length!==3||parts.some(q=>!q))return;
+  let conf=true;const opts=toks.map(t=>{if(!t.p)return ['/'];if(t.sep>=1)return t.top===1?['/','1']:['/'];if(t.top===1)return ['1','/'];if(Math.max(...t.p)<0.97)conf=false;return [String(t.top)]});
+  if(conf&&!cut&&opts.length<=14){const found=new Map();const rec=(i,acc)=>{if(i===opts.length){const parts=acc.split('/');if(parts.length!==3||parts.some(q=>!q))return;
       let [a,b,cc]=parts.map(Number),D,M,Y;if(parts[0].length===4){Y=a;M=b;D=cc}else if((parts[2].length===2||parts[2].length===4)&&parts[0].length<=2&&parts[1].length<=2){D=a;M=b;Y=cc}else return;
       if(Y<100)Y+=2000;const dt=new Date(Y,M-1,D);if(dt.getFullYear()===Y&&dt.getMonth()===M-1&&dt.getDate()===D)found.set(Y+'-'+M+'-'+D,[D,M,Y]);return}
     for(const o of opts[i])rec(i+1,acc+o)};rec(0,'');
@@ -488,6 +489,16 @@ function readDate(cv,model,res,today){
       const sameLen=[...c].some(x=>x.length===toks.length);
       if(ruledOut||!sameLen){const [D,M,Y]=[...found.values()][0];return {state:'incorrect',value:pad(D)+'/'+pad(M)+'/'+Y}}}}
   return {state:'unreadable'}}
+function dateCrop(cv,gFull,sc,H,tp,x0,y0,w,h,dx,dy){ // re-cut the date from the full-size photo at 3x for sharper digits
+  const Z=3,mul=(A,B)=>{const C=new Array(9).fill(0);for(let i=0;i<3;i++)for(let j=0;j<3;j++)for(let k=0;k<3;k++)C[i*3+j]+=A[i*3+k]*B[k*3+j];return C};
+  const X=x0+dx,Y=y0+dy;const M=mul(mul([Z,0,-Z*X,0,Z,-Z*Y,0,0,1],H),[sc,0,0,0,sc,0,0,0,1]);
+  const Mm=cv.matFromArray(3,3,cv.CV_64F,M),crop=new cv.Mat();cv.warpPerspective(gFull,crop,Mm,new cv.Size(w*Z,h*Z),cv.INTER_LINEAR,cv.BORDER_CONSTANT,new cv.Scalar(255));Mm.delete();
+  const ink=inkMat(cv,crop,15,61,0.78);crop.delete();
+  // remove the printed dotted line using the blank form, scaled up the same way
+  const x1=Math.max(0,x0),y1=Math.max(0,y0);const t=tp.Tdil3.roi(new cv.Rect(x1,y1,Math.min(w,tp.W-x1),Math.min(h,tp.H-y1)));const tz=new cv.Mat();cv.resize(t,tz,new cv.Size(ink.cols,ink.rows),0,0,cv.INTER_NEAREST);t.delete();
+  const k3=cv.Mat.ones(3,3,cv.CV_8U);cv.dilate(tz,tz,k3);const I=ink.data,T=tz.data;for(let i=0;i<I.length;i++)if(T[i])I[i]=0;tz.delete();
+  const k5=cv.Mat.ones(5,5,cv.CV_8U);cv.morphologyEx(ink,ink,cv.MORPH_CLOSE,k5);cv.morphologyEx(ink,ink,cv.MORPH_OPEN,k3);k3.delete();k5.delete();
+  return ink}
 /* --- main: photo -> list of alerts in form order --- */
 const BANDS=[[0,330],[330,800],[800,1010],[1010,99999]];
 async function readForm(photoUrl,progress){
@@ -496,12 +507,14 @@ async function readForm(photoUrl,progress){
   progress('Reading the form…');await new Promise(r=>setTimeout(r,30));
   const img=await loadImg(photoUrl);const sc=1400/Math.max(img.width,img.height);const cnv=document.createElement('canvas');cnv.width=Math.round(img.width*sc);cnv.height=Math.round(img.height*sc);cnv.getContext('2d').drawImage(img,0,0,cnv.width,cnv.height);
   const rgba=cv.imread(cnv),g=new cv.Mat();cv.cvtColor(rgba,g,cv.COLOR_RGBA2GRAY);rgba.delete();
+  const fc=document.createElement('canvas');fc.width=img.width;fc.height=img.height;fc.getContext('2d').drawImage(img,0,0);
+  const frgba=cv.imread(fc),gFull=new cv.Mat();cv.cvtColor(frgba,gFull,cv.COLOR_RGBA2GRAY);frgba.delete();const HB=[];
   const gs=new cv.Mat();cv.resize(g,gs,new cv.Size(0,0),0.75,0.75,cv.INTER_AREA);
   const kp=new cv.KeyPointVector(),ds=new cv.Mat(),none=new cv.Mat();tp.det.detectAndCompute(gs,none,kp,ds);none.delete();gs.delete();
   const bf=new cv.BFMatcher(cv.NORM_HAMMING,false),mv=new cv.DMatchVectorVector();
   let src=[],dst=[];if(ds.rows>0){bf.knnMatch(ds,tp.ds,mv,2);for(let i=0;i<mv.size();i++){const v=mv.get(i);if(v.size()<2)continue;const m=v.get(0),n=v.get(1);if(m.distance<0.75*n.distance){const a=kp.get(m.queryIdx).pt,b=tp.kp.get(m.trainIdx).pt;src.push(a.x/0.75,a.y/0.75);dst.push(b.x/0.75,b.y/0.75)}}}
   bf.delete();mv.delete();kp.delete();ds.delete();
-  const fail=(why)=>{g.delete();return {ok:false,why}};
+  const fail=(why)=>{g.delete();gFull.delete();return {ok:false,why}};
   if(src.length/2<20)return fail('notfound');
   const homog=(s,d)=>{const sm=cv.matFromArray(s.length/2,1,cv.CV_32FC2,s),dm=cv.matFromArray(d.length/2,1,cv.CV_32FC2,d),mask=new cv.Mat();const H=cv.findHomography(sm,dm,cv.RANSAC,4.0,mask);sm.delete();dm.delete();return {H,mask}};
   const {H,mask}=homog(src,dst);if(H.empty()){H.delete();mask.delete();return fail('notfound')}
@@ -509,7 +522,7 @@ async function readForm(photoUrl,progress){
   if(is.length/2<20){H.delete();return fail('notfound')}
   const inks=BANDS.map(([a,b])=>{const s2=[],d2=[];for(let i=0;i<id.length;i+=2)if(id[i+1]>=a-60&&id[i+1]<b+60){s2.push(is[i],is[i+1]);d2.push(id[i],id[i+1])}
     let Hb=H,own=null;if(s2.length/2>=12){const r=homog(s2,d2);let inl=0;for(let i=0;i<r.mask.rows;i++)if(r.mask.data[i])inl++;r.mask.delete();if(!r.H.empty()&&inl>=10){Hb=r.H;own=r.H}else r.H.delete()}
-    const w=new cv.Mat();cv.warpPerspective(g,w,Hb,new cv.Size(tp.W,tp.H),cv.INTER_LINEAR,cv.BORDER_CONSTANT,new cv.Scalar(255));const ik=inkMat(cv,w);w.delete();own&&own.delete();return ik});
+    const w=new cv.Mat();cv.warpPerspective(g,w,Hb,new cv.Size(tp.W,tp.H),cv.INTER_LINEAR,cv.BORDER_CONSTANT,new cv.Scalar(255));const ik=inkMat(cv,w);w.delete();HB.push(Array.from(Hb.data64F));own&&own.delete();return ik});
   H.delete();g.delete();
   const bandOf=y=>{for(let i=0;i<BANDS.length;i++)if(y>=BANDS[i][0]&&y<BANDS[i][1])return i;return BANDS.length-1};
   const raw={},dates={};const today=new Date();
@@ -521,14 +534,16 @@ async function readForm(photoUrl,progress){
     const z2=search(cv,tp.Tink,P,a,b,c,d,24,24,0,dx,dy,tp.W,tp.H)[2];
     const [fx,fy,m2]=search(cv,tp.Tink,P,a,b,c,d,24,24,5,dx,dy,tp.W,tp.H);if(m2>=0.3&&m2>z2+0.05){dx=fx;dy=fy}
     const E=kind==='box'?5:0;const r=countRes(cv,P,kind==='box'?tp.Tdil3:tp.Tdil,a-E,b-E,c-a+2*E,d-b+2*E,dx,dy);r.res&&r.res.delete();
-    raw[k]=kind==='box'?r.n>=32:r.n>=Math.max(15,Math.min(60,0.012*r.area));
-    if(k.endsWith('_date')&&raw[k]){const e2=k==='eng_date'?26:12;const rr=countRes(cv,P,tp.Tdil3,a,b-24,c-a+e2,d-b+30,dx,dy);if(rr.res){dates[k]=readDate(cv,model,rr.res,today);rr.res.delete()}}
+    let inner=0;if(kind==='box'){const ri=countRes(cv,P,tp.Tdil3,a+2,b+2,c-a-4,d-b-4,dx,dy);inner=ri.n;ri.res&&ri.res.delete()}
+    if(window.__dbg)console.log('TOK '+k+' n='+r.n+' inner='+inner);
+    raw[k]=kind==='box'?(r.n>=32||(inner>=8&&r.n>=14)):r.n>=Math.max(15,Math.min(60,0.012*r.area));
+    if(k.endsWith('_date')&&raw[k]){const e2=k==='eng_date'?26:16;const rr=dateCrop(cv,gFull,sc,HB[bandOf((b+d)/2)],tp,a,b-24,c-a+e2,d-b+30,dx,dy);if(rr){dates[k]=readDate(cv,model,rr,today);rr.delete()}}
   }
   { // Online recording: a circle around the printed "(Yes/No)" also counts as an answer
     const a=Math.round(836*RS),b=Math.round(1180*RS),c=Math.round(916*RS),d=Math.round(1210*RS);const P=inks[bandOf((b+d)/2)];
     const [fx,fy,m2]=search(cv,tp.Tink,P,a,b,c,d,24,24,5,0,0,tp.W,tp.H);const dx=m2>=0.3?fx:0,dy=m2>=0.3?fy:0;
     const r=countRes(cv,P,tp.Tdil,a-6,b-6,c-a+12,d-b+12,dx,dy);r.res&&r.res.delete();if(r.n>=25)raw.online=true}
-  inks.forEach(m=>m.delete());
+  inks.forEach(m=>m.delete());gFull.delete();
   // turn raw marks into alerts, one per field, in the form's order
   const alerts=[],seen=new Set();
   for(const [k,l,sec,kind,,,,,grp] of FIELDS){
