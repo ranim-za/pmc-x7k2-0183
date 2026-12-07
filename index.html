@@ -89,7 +89,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
   <p id="pinMsg" style="text-align:center;min-height:24px;color:#FFB4A8"></p>
   <div class="keys" id="keys"></div>
   <p style="text-align:center;font-size:13px;margin-top:auto" id="whoPin"></p>
-  <p style="text-align:center;font-size:12px;color:#9FB0D0">Version 12 · 7 Dec 2026</p>
+  <p style="text-align:center;font-size:12px;color:#9FB0D0">Version 13 · 7 Dec 2026</p>
 </section>
 
 <!-- HOME -->
@@ -104,7 +104,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
   </div>
   <div class="pad">
     <input id="search" class="f" type="search" placeholder="Search serial, unit or date" aria-label="Search reports">
-    <div class="row"><div class="cap">HISTORY ON THIS PHONE</div><span class="lbl" style="font-size:12px;font-weight:400">v12</span></div>
+    <div class="row"><div class="cap">HISTORY ON THIS PHONE</div><span class="lbl" style="font-size:12px;font-weight:400">v13</span></div>
     <div class="hist" id="hist"></div>
   </div>
 </section>
@@ -426,20 +426,23 @@ async function loadTemplate(cv){if(tplP)return tplP;tplP=(async()=>{
   const det=new cv.AKAZE();try{det.setThreshold(0.0008)}catch(e){}
   const kp=new cv.KeyPointVector(),ds=new cv.Mat(),none=new cv.Mat();det.detectAndCompute(Ts,none,kp,ds);none.delete();Ts.delete();
   return {T,Tink,Tdil,Tdil3,kp,ds,det,W:T.cols,H:T.rows}})().catch(e=>{tplP=null;throw e});return tplP}
-function search(cv,Tink,Pink,a,b,c,d,px,py,sr,ox,oy,W,H){
+function search(cv,Tink,Pink,a,b,c,d,px,py,sr,ox,oy,W,H,sry){if(sry===undefined)sry=sr;
   const ca=Math.max(0,a-px),cb=Math.max(0,b-py),cc=Math.min(W,c+px),cd=Math.min(H,d+py);
-  const sa=Math.max(0,ca+ox-sr),sb=Math.max(0,cb+oy-sr),sc=Math.min(W,cc+ox+sr),sd=Math.min(H,cd+oy+sr);
+  const sa=Math.max(0,ca+ox-sr),sb=Math.max(0,cb+oy-sry),sc=Math.min(W,cc+ox+sr),sd=Math.min(H,cd+oy+sry);
   if(sc-sa<cc-ca||sd-sb<cd-cb)return [ox,oy,0];
   const t=Tink.roi(new cv.Rect(ca,cb,cc-ca,cd-cb)),s=Pink.roi(new cv.Rect(sa,sb,sc-sa,sd-sb));
   const tf=new cv.Mat(),sf=new cv.Mat(),r=new cv.Mat();t.convertTo(tf,cv.CV_32F);s.convertTo(sf,cv.CV_32F);
   let out=[ox,oy,0];try{const mean=cv.mean(tf)[0];if(mean>0.5){cv.matchTemplate(sf,tf,r,cv.TM_CCOEFF_NORMED);const mm=cv.minMaxLoc(r);out=[mm.maxLoc.x+sa-ca,mm.maxLoc.y+sb-cb,mm.maxVal]}}catch(e){}
   [t,s,tf,sf,r].forEach(m=>m.delete());return out}
-function countRes(cv,Pink,Tmask,a,b,w,h,dx,dy){ // marks in the photo that are not printed on the blank form
+function countRes(cv,Pink,Tmask,a,b,w,h,dx,dy,thin){ // marks in the photo that are not printed on the blank form
   const W=Pink.cols,H=Pink.rows,P=Pink.data,T=Tmask.data;
   const x0=Math.max(0,a,a+dx)-0,y0=Math.max(0,b,b+dy);const x1=Math.min(W,a+w,a+w+dx),y1=Math.min(H,b+h,b+h+dy);
   const ww=Math.max(0,x1-x0),hh=Math.max(0,y1-y0);if(!ww||!hh)return {n:0,area:w*h};
   const res=new cv.Mat(hh,ww,cv.CV_8U),R=res.data;
   for(let y=0;y<hh;y++){const py=(y0+y+dy)*W,ty=(y0+y)*W;for(let x=0;x<ww;x++){const px=x0+x;R[y*ww+x]=(P[py+px+dx]&&!T[ty+px])?255:0}}
+  if(thin){ // keep thin pen strokes: drop only specks smaller than 6 pixels
+    const lab=new cv.Mat(),st=new cv.Mat(),cen=new cv.Mat();const nc=cv.connectedComponentsWithStats(res,lab,st,cen,8,cv.CV_32S);let n=0;for(let i=1;i<nc;i++){const ar=st.intAt(i,4);if(ar>=6)n+=ar}
+    lab.delete();st.delete();cen.delete();return {n,area:ww*hh,res}}
   const k=cv.Mat.ones(2,2,cv.CV_8U);cv.morphologyEx(res,res,cv.MORPH_OPEN,k);k.delete();
   return {n:cv.countNonZero(res),area:ww*hh,res}}
 /* --- handwritten dates --- */
@@ -480,14 +483,15 @@ function readDate(cv,model,res,today){
   let conf=true;const opts=toks.map(t=>{if(!t.p)return ['/'];if(t.sep>=1)return t.top===1?['/','1']:['/'];if(t.top===1)return ['1','/'];if(Math.max(...t.p)<0.97)conf=false;return [String(t.top)]});
   if(conf&&!cut&&opts.length<=14){const found=new Map();const rec=(i,acc)=>{if(i===opts.length){const parts=acc.split('/');if(parts.length!==3||parts.some(q=>!q))return;
       let [a,b,cc]=parts.map(Number),D,M,Y;if(parts[0].length===4){Y=a;M=b;D=cc}else if((parts[2].length===2||parts[2].length===4)&&parts[0].length<=2&&parts[1].length<=2){D=a;M=b;Y=cc}else return;
-      if(Y<100)Y+=2000;const dt=new Date(Y,M-1,D);if(dt.getFullYear()===Y&&dt.getMonth()===M-1&&dt.getDate()===D)found.set(Y+'-'+M+'-'+D,[D,M,Y]);return}
+      if(parts[0].length!==4&&parts[2].length===4&&!parts[2].startsWith('20'))return;if(parts[0].length===4&&!parts[0].startsWith('20'))return;if(Y<100)Y+=2000;const dt=new Date(Y,M-1,D);if(dt.getFullYear()===Y&&dt.getMonth()===M-1&&dt.getDate()===D)found.set(Y+'-'+M+'-'+D,[D,M,Y]);return}
     for(const o of opts[i])rec(i+1,acc+o)};rec(0,'');
     if(found.has(y+'-'+mo+'-'+d))return {state:'match'};
     if(found.size===1){
       // Only call it wrong when today's digits are clearly ruled out (not just less likely) for every way today could be written.
       const ruledOut=[...c].filter(x=>x.length===toks.length).every(x=>[...x].some((ch,i)=>ch!=='S'&&toks[i].p&&toks[i].p[+ch]<0.01&&toks[i].top!==+ch));
       const sameLen=[...c].some(x=>x.length===toks.length);
-      if(ruledOut||!sameLen){const [D,M,Y]=[...found.values()][0];return {state:'incorrect',value:pad(D)+'/'+pad(M)+'/'+Y}}}}
+      if(ruledOut||!sameLen){const [D,M,Y]=[...found.values()][0];if(D===d&&M===mo)return {state:'unreadable'}; // only the year differs: more likely a misread year
+        return {state:'incorrect',value:pad(D)+'/'+pad(M)}}}}
   return {state:'unreadable'}}
 function dateCrop(cv,gFull,sc,H,tp,x0,y0,w,h,dx,dy){ // re-cut the date from the full-size photo at 3x for sharper digits
   const Z=3,mul=(A,B)=>{const C=new Array(9).fill(0);for(let i=0;i<3;i++)for(let j=0;j<3;j++)for(let k=0;k<3;k++)C[i*3+j]+=A[i*3+k]*B[k*3+j];return C};
@@ -520,27 +524,33 @@ async function readForm(photoUrl,progress){
   const {H,mask}=homog(src,dst);if(H.empty()){H.delete();mask.delete();return fail('notfound')}
   const is=[],id=[];for(let i=0;i<mask.rows;i++)if(mask.data[i]){is.push(src[2*i],src[2*i+1]);id.push(dst[2*i],dst[2*i+1])}mask.delete();
   if(is.length/2<20){H.delete();return fail('notfound')}
-  const inks=BANDS.map(([a,b])=>{const s2=[],d2=[];for(let i=0;i<id.length;i+=2)if(id[i+1]>=a-60&&id[i+1]<b+60){s2.push(is[i],is[i+1]);d2.push(id[i],id[i+1])}
-    let Hb=H,own=null;if(s2.length/2>=12){const r=homog(s2,d2);let inl=0;for(let i=0;i<r.mask.rows;i++)if(r.mask.data[i])inl++;r.mask.delete();if(!r.H.empty()&&inl>=10){Hb=r.H;own=r.H}else r.H.delete()}
+  const TILES=[];BANDS.forEach(([a,b])=>{TILES.push([a,b,0,tp.W*0.55]);TILES.push([a,b,tp.W*0.45,tp.W])});
+  const inks=TILES.map(([a,b,xa,xb])=>{const s2=[],d2=[];for(let i=0;i<id.length;i+=2)if(id[i+1]>=a-60&&id[i+1]<b+60&&id[i]>=xa-80&&id[i]<xb+80){s2.push(is[i],is[i+1]);d2.push(id[i],id[i+1])}
+    let Hb=H,own=null;
+    const fit=(s3,d3,min)=>{if(s3.length/2<min)return null;const r=homog(s3,d3);let inl=0;for(let i=0;i<r.mask.rows;i++)if(r.mask.data[i])inl++;r.mask.delete();if(!r.H.empty()&&inl>=min)return r.H;r.H.delete();return null};
+    let Ht=fit(s2,d2,25); // this tile on its own, only when it has plenty of matches
+    if(!Ht){const s3=[],d3=[];for(let i=0;i<id.length;i+=2)if(id[i+1]>=a-60&&id[i+1]<b+60){s3.push(is[i],is[i+1]);d3.push(id[i],id[i+1])}Ht=fit(s3,d3,12)} // else the whole band
+    if(Ht){Hb=Ht;own=Ht}
     const w=new cv.Mat();cv.warpPerspective(g,w,Hb,new cv.Size(tp.W,tp.H),cv.INTER_LINEAR,cv.BORDER_CONSTANT,new cv.Scalar(255));const ik=inkMat(cv,w);w.delete();HB.push(Array.from(Hb.data64F));own&&own.delete();return ik});
   H.delete();g.delete();
-  const bandOf=y=>{for(let i=0;i<BANDS.length;i++)if(y>=BANDS[i][0]&&y<BANDS[i][1])return i;return BANDS.length-1};
+  const bandOf0=y=>{for(let i=0;i<BANDS.length;i++)if(y>=BANDS[i][0]&&y<BANDS[i][1])return i;return BANDS.length-1};
+  const tileOf=(x,y)=>bandOf0(y)*2+(x<tp.W*0.5?0:1);
   const raw={},dates={};const today=new Date();
   for(const [k,l,sec,kind,x1,y1,x2,y2] of FIELDS){
-    const a=Math.round(x1*RS),b=Math.round(y1*RS),c=Math.round(x2*RS),d=Math.round(y2*RS);const P=inks[bandOf((b+d)/2)];
+    const a=Math.round(x1*RS),b=Math.round(y1*RS),c=Math.round(x2*RS),d=Math.round(y2*RS);const P=inks[tileOf((a+c)/2,(b+d)/2)];
     // Small local corrections only when clearly better than staying put (rows repeat, so big jumps are risky).
     let dx=0,dy=0;const z1=search(cv,tp.Tink,P,a,b,c,d,110,45,0,0,0,tp.W,tp.H)[2];
-    const [cx,cy,m1]=search(cv,tp.Tink,P,a,b,c,d,110,45,16,0,0,tp.W,tp.H);if(m1>=0.3&&m1>z1+0.1){dx=cx;dy=cy}
+    const [cx,cy,m1]=search(cv,tp.Tink,P,a,b,c,d,110,45,24,0,0,tp.W,tp.H,10);if(m1>=0.3&&m1>z1+0.05){dx=cx;dy=cy}
     const z2=search(cv,tp.Tink,P,a,b,c,d,24,24,0,dx,dy,tp.W,tp.H)[2];
     const [fx,fy,m2]=search(cv,tp.Tink,P,a,b,c,d,24,24,5,dx,dy,tp.W,tp.H);if(m2>=0.3&&m2>z2+0.05){dx=fx;dy=fy}
-    const E=kind==='box'?5:0;const r=countRes(cv,P,kind==='box'?tp.Tdil3:tp.Tdil,a-E,b-E,c-a+2*E,d-b+2*E,dx,dy);r.res&&r.res.delete();
-    let inner=0;if(kind==='box'){const ri=countRes(cv,P,tp.Tdil3,a+2,b+2,c-a-4,d-b-4,dx,dy);inner=ri.n;ri.res&&ri.res.delete()}
+    const E=kind==='box'?5:0,ER=kind==='box'?((k[0]==='r'&&k[1]!=='a')||k==='counter'?36:26):0,ET=kind==='box'?12:0;const r=countRes(cv,P,kind==='box'?tp.Tdil3:tp.Tdil,a-E,b-ET,c-a+E+ER,d-b+E+ET,dx,dy,true); // ticks often stray to the right of the boxr.res&&r.res.delete();
+    let inner=0;if(kind==='box'){const ri=countRes(cv,P,tp.Tdil3,a+2,b+2,c-a-4,d-b-4,dx,dy,true);inner=ri.n;ri.res&&ri.res.delete()}
     if(window.__dbg)console.log('TOK '+k+' n='+r.n+' inner='+inner);
-    raw[k]=kind==='box'?(r.n>=32||(inner>=8&&r.n>=14)):r.n>=Math.max(15,Math.min(60,0.012*r.area));
-    if(k.endsWith('_date')&&raw[k]){const e2=k==='eng_date'?26:16;const rr=dateCrop(cv,gFull,sc,HB[bandOf((b+d)/2)],tp,a,b-24,c-a+e2,d-b+30,dx,dy);if(rr){dates[k]=readDate(cv,model,rr,today);rr.delete()}}
+    raw[k]=kind==='box'?(r.n>=16||inner>=6):r.n>=Math.max(15,Math.min(30,0.008*r.area));
+    if(k.endsWith('_date')&&raw[k]){const e2=k==='eng_date'?26:16;const rr=dateCrop(cv,gFull,sc,HB[tileOf((a+c)/2,(b+d)/2)],tp,a,b-24,c-a+e2,d-b+30,dx,dy);if(rr){dates[k]=readDate(cv,model,rr,today);rr.delete()}}
   }
   { // Online recording: a circle around the printed "(Yes/No)" also counts as an answer
-    const a=Math.round(836*RS),b=Math.round(1180*RS),c=Math.round(916*RS),d=Math.round(1210*RS);const P=inks[bandOf((b+d)/2)];
+    const a=Math.round(826*RS),b=Math.round(1178*RS),c=Math.round(926*RS),d=Math.round(1212*RS);const P=inks[tileOf((a+c)/2,(b+d)/2)];
     const [fx,fy,m2]=search(cv,tp.Tink,P,a,b,c,d,24,24,5,0,0,tp.W,tp.H);const dx=m2>=0.3?fx:0,dy=m2>=0.3?fy:0;
     const r=countRes(cv,P,tp.Tdil,a-6,b-6,c-a+12,d-b+12,dx,dy);r.res&&r.res.delete();if(r.n>=25)raw.online=true}
   inks.forEach(m=>m.delete());gFull.delete();
@@ -553,7 +563,7 @@ async function readForm(photoUrl,progress){
       if(!nT)alerts.push({kind:'Unchecked',label:'Customer type (GID / RSAF / Customs / Others)',detail:'No option ticked'});
       else if(nT>1)alerts.push({kind:'Too many ticked',label:'Customer type: '+nT+' boxes ticked',detail:'Only one should be ticked. Ticked: '+[['GID',raw.ct_gid],['RSAF',raw.ct_rsaf],['Customs',raw.ct_customs],['Others',raw.ct_others]].filter(x=>x[1]).map(x=>x[0]).join(', ')});continue}
     if(!raw[k]){alerts.push({kind:kind==='box'?'Unchecked':'Empty',label:l,detail:k==='online'?'Write Yes or No on the line, or circle one':''});continue}
-    if(dates[k]){const r=dates[k];if(r.state==='incorrect')alerts.push({kind:'Not today',label:l,detail:'Written as '+r.value+' · today is '+dmy(ymd(today))});else if(r.state==='unreadable')alerts.push({kind:'Can’t read',label:l,detail:'Check it says today, '+dmy(ymd(today))})}
+    if(dates[k]){const r=dates[k];if(r.state==='incorrect')alerts.push({kind:'Not today',label:l,detail:'Written as '+r.value+' · today is '+dmy(ymd(today)).slice(0,5)});else if(r.state==='unreadable')alerts.push({kind:'Can’t read',label:l,detail:'Check it says today, '+dmy(ymd(today))})}
   }
   return {ok:true,alerts}}
 
