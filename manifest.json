@@ -1,7 +1,7 @@
 {
-  "name": "METCO PM Report Checker",
+  "name": "PM Report Checker",
   "short_name": "PM Checker",
-  "description": "Checks METCO preventive maintenance reports for missing fields, unticked boxes and wrong dates.",
+  "description": "Checks preventive maintenance reports for missing fields, unticked boxes and wrong dates.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
