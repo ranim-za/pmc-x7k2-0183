@@ -31,7 +31,7 @@ button,input{font:inherit;color:inherit}
 <body>
 <style>
 .app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative}
-section[hidden]{display:none!important}
+section[hidden],button[hidden]{display:none!important}
 .scr{flex:1;display:flex;flex-direction:column}
 .dark{background:var(--navy);color:#fff;padding:56px 28px 32px;gap:22px;min-height:100vh}
 .dark p{color:#C9D3E6;margin:0}
@@ -82,14 +82,56 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
 <section id="s-pin" class="scr dark" hidden>
   <div class="badge" aria-hidden="true">PM</div>
   <div style="display:flex;flex-direction:column;gap:8px">
-    <h1>PM Report Checker</h1>
-    <p>Enter PIN to unlock</p>
+    <h1 id="pinTitle">PM Report Checker</h1>
+    <p id="pinSub">Enter your PIN</p>
   </div>
   <div class="dots" id="dots" aria-live="polite"><i></i><i></i><i></i><i></i></div>
   <p id="pinMsg" style="text-align:center;min-height:24px;color:#FFB4A8"></p>
   <div class="keys" id="keys"></div>
-  <p style="text-align:center;font-size:13px;margin-top:auto" id="whoPin"></p>
-  <p style="text-align:center;font-size:12px;color:#9FB0D0">Version 17 · 10 Dec 2026</p>
+  <button class="btn" id="faceBtn" hidden style="background:transparent;border:2px solid #B9B0E3;color:#fff;max-width:300px;margin:0 auto">Use Face ID / fingerprint</button>
+  <button class="btn ghost" id="notMe" style="color:#C9D3E6;margin-top:auto">Not you? Change SAP ID</button>
+  <p style="text-align:center;font-size:13px" id="whoPin"></p>
+  <p style="text-align:center;font-size:12px;color:#9FB0D0">Version 18 · 10 Dec 2026</p>
+</section>
+
+<!-- SIGN IN: SAP ID -->
+<section id="s-sap" class="scr dark" hidden>
+  <div class="badge" aria-hidden="true">PM</div>
+  <div style="display:flex;flex-direction:column;gap:8px"><h1>PM Report Checker</h1><p>Sign in with your SAP ID</p></div>
+  <label class="lbl" style="color:#C9D3E6;display:flex;flex-direction:column;gap:6px">SAP ID
+    <input id="sapIn" class="f" style="color:#10182B;background:#fff;font-size:20px;letter-spacing:.08em" inputmode="numeric" autocomplete="username" maxlength="12" placeholder="e.g. 51332"></label>
+  <p id="sapMsg" style="min-height:24px;color:#FFB4A8"></p>
+  <button class="btn" style="background:#fff;color:#003063" id="sapGo">Continue</button>
+  <p style="text-align:center;font-size:12px;color:#9FB0D0;margin-top:auto">Version 18 · 10 Dec 2026</p>
+</section>
+
+<!-- SIGN IN: choose your own PIN (first time) -->
+<section id="s-newpin" class="scr dark" hidden>
+  <div class="badge" aria-hidden="true">PM</div>
+  <div style="display:flex;flex-direction:column;gap:8px"><h1 id="npTitle">Choose your PIN</h1><p>First sign-in: choose a 4-digit PIN. You will use it every time you sign in.</p></div>
+  <label class="lbl" style="color:#C9D3E6;display:flex;flex-direction:column;gap:6px">New PIN
+    <input id="np1" class="f" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" style="color:#10182B;background:#fff;font-size:22px;letter-spacing:.4em"></label>
+  <label class="lbl" style="color:#C9D3E6;display:flex;flex-direction:column;gap:6px">Repeat PIN
+    <input id="np2" class="f" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" style="color:#10182B;background:#fff;font-size:22px;letter-spacing:.4em"></label>
+  <p id="npMsg" style="min-height:24px;color:#FFB4A8"></p>
+  <button class="btn" style="background:#fff;color:#003063" id="npGo">Save PIN</button>
+  <p style="font-size:13px;color:#C9D3E6;line-height:1.5">Not allowed: sequences (1234, 4321), the same digit (1111), repeats (1212, 1122), years (1990), common PINs, or the last 4 digits of your SAP ID.</p>
+  <button class="btn ghost" id="npBack" style="color:#C9D3E6">Back</button>
+</section>
+
+<!-- ADMIN -->
+<section id="s-admin" class="scr" hidden>
+  <div class="row" style="background:#003063;padding:16px 20px;color:#fff">
+    <button class="btn ghost" style="width:auto;color:#fff;padding:0" data-go="home">‹ Reports</button><b>Admin</b><span style="width:60px"></span>
+  </div>
+  <div class="pad">
+    <div class="seg" role="tablist" style="width:100%" id="admTabs">
+      <button data-t="reports" style="flex:1;width:auto" class="y">Reports</button><button data-t="users" style="flex:1;width:auto">Users</button><button data-t="assets" style="flex:1;width:auto">Assets</button>
+    </div>
+    <div class="row"><input id="admSearch" class="f" type="search" placeholder="Search" aria-label="Search"><button class="btn" id="admAdd" style="width:auto;min-width:96px">+ Add</button></div>
+    <div class="lbl" id="admInfo"></div>
+    <div id="admList" class="hist"></div>
+  </div>
 </section>
 
 <!-- HOME -->
@@ -100,11 +142,12 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
   </div>
   <div class="top">
     <div><div class="lbl" id="hello"></div><h1 style="color:var(--pri)">Reports</h1></div>
+    <button class="btn out" id="adminBtn" hidden>Admin</button>
     <button class="btn" id="newBtn" style="min-height:60px;font-size:17px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>New check</button>
   </div>
   <div class="pad">
     <input id="search" class="f" type="search" placeholder="Search serial, unit or date" aria-label="Search reports">
-    <div class="row"><div class="cap">HISTORY ON THIS PHONE</div><span class="lbl" style="font-size:12px;font-weight:400">v17</span></div>
+    <div class="row"><div class="cap">HISTORY ON THIS PHONE</div><span class="lbl" style="font-size:12px;font-weight:400">v18</span></div>
     <div class="hist" id="hist"></div>
   </div>
 </section>
@@ -213,12 +256,10 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
       <button class="btn" id="pdfBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download</button>
       <button class="btn out" id="shareBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Share</button>
     </div>
-    <button class="btn" id="mailBtn" style="background:#0B6E4F;color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Send to email</button>
-    <span class="lbl" id="mailState"></span>
     <div class="cap" id="repIssCap"></div>
     <div id="repIss" style="display:flex;flex-direction:column;gap:8px"></div>
     <img id="repImg" class="shot" alt="Report photo">
-    <button class="btn ghost" id="delBtn" style="color:var(--bad)">Delete this report</button>
+    <button class="btn ghost" id="delBtn" style="color:var(--bad)">Delete from this phone</button>
   </div>
 </section>
 
@@ -239,10 +280,6 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
   <h2>Delete report?</h2><div class="lbl">It will be removed from this phone. This can't be undone.</div>
   <div class="grid2"><button class="btn out" id="delNo">Cancel</button><button class="btn" style="background:var(--bad);color:#fff" id="delYes">Delete</button></div>
 </div></div>
-<div class="ov" id="ovMail" hidden><div class="dlg">
-  <h2>Send again?</h2><div class="lbl">This report was already emailed. Send it one more time?</div>
-  <div class="grid2"><button class="btn out" id="mailNo">Cancel</button><button class="btn" id="mailYes">Send again</button></div>
-</div></div>
 <div id="camView" hidden style="position:fixed;inset:0;background:#000;z-index:25;display:flex;flex-direction:column">
   <video id="camVid" autoplay playsinline muted style="flex:1;min-height:0;width:100%;object-fit:contain;background:#000"></video>
   <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 22px 28px;gap:12px">
@@ -251,12 +288,19 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
     <button class="btn ghost" id="camFlash" style="width:auto;color:#FFD166">Flash on</button>
   </div>
 </div>
+<div class="ov" id="ovFace" hidden><div class="dlg">
+  <h2>Use Face ID next time?</h2><div class="lbl">Sign in with Face ID or your fingerprint on this phone. Your PIN still works as a backup.</div>
+  <div class="grid2"><button class="btn out" id="faceNo">Not now</button><button class="btn" id="faceYes">Use Face ID</button></div>
+</div></div>
+<div class="ov" id="ovForm" hidden><div class="dlg">
+  <h2 id="formTitle"></h2><div id="formBody" style="display:flex;flex-direction:column;gap:10px"></div><div class="lbl" id="formMsg" style="color:var(--bad)"></div>
+  <div class="grid2"><button class="btn out" id="formNo">Cancel</button><button class="btn" id="formYes">Save</button></div>
+</div></div>
 <div id="toast" class="toast" hidden></div>
 </div>
 
 <script>
 {
-const PIN_SHA='40f9e0a7231991d1a08af2596fc6a7d606c415137f40d27a125afa330b164662', PIN_FNV=0x3f08c8c1;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -274,43 +318,122 @@ async function putReport(r){const d=await db();if(!d){mem=mem.filter(x=>x.id!==r
 async function delReport(id){const d=await db();if(!d){mem=mem.filter(x=>x.id!==id);return}return new Promise(res=>{const t=d.transaction('reports','readwrite');t.objectStore('reports').delete(id);t.oncomplete=res;t.onerror=res})}
 
 /* ---------- navigation ---------- */
-const screens=['setup','pin','home','tpl','cap','rev','res','rep'];
-const map={setup:'s-setup',pin:'s-pin',home:'s-home',tpl:'s-tpl',cap:'s-cap',rev:'s-rev',res:'s-res',rep:'s-rep'};
+const screens=['setup','sap','newpin','pin','home','tpl','cap','rev','res','rep','admin'];
+const map={setup:'s-setup',sap:'s-sap',newpin:'s-newpin',admin:'s-admin',pin:'s-pin',home:'s-home',tpl:'s-tpl',cap:'s-cap',rev:'s-rev',res:'s-res',rep:'s-rep'};
 function go(s){screens.forEach(k=>$(map[k]).hidden=k!==s);window.scrollTo(0,0);if(s==='home')renderHome()}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 
 /* ---------- name + PIN ---------- */
-let user=ls.get('metco.name')||'';
-$('nameGo').addEventListener('click',()=>{const v=$('nameIn').value.trim();if(v.length<2){$('nameIn').focus();return}user=v;ls.set('metco.name',v);lock()});
+/* ---------- sign-in: SAP ID + personal PIN (checked by the private server), Face ID on this phone ---------- */
+const API_URL='https://script.google.com/macros/s/AKfycbwEAMV9jC7Ft98Dh7udztOC-8TvaKG-nYqzsllufKnbGLoj2lyE0zI6kZHrYa-QqrNBFA/exec'; // the Google script Web app link goes here
+let user='';            // name printed on reports
+let sess=null;          // {token,sap,name,admin,offline}
+let signSap='',signName='';
+const known=()=>{try{return JSON.parse(ls.get('pmc.known')||'{}')}catch(e){return {}}};
+const setKnown=k=>ls.set('pmc.known',JSON.stringify(k));
+async function api(action,data){
+  if(!API_URL)throw new Error('noapi');
+  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},data||{}))});
+  const j=await r.json();if(j&&j.error==='session expired'&&sess&&!sess.offline){toast('Your session ended. Please sign in again.');endSession()}return j}
+async function pinHash(sap,pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(sap+':'+pin),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},k,256);return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function pinProblem(p,sap){ // same rules as the server
+  if(!/^\d{4}$/.test(p))return 'PIN must be exactly 4 digits';const d=[...p].map(Number);
+  if(d.every(x=>x===d[0]))return 'PIN cannot be the same digit 4 times';
+  if(d.every((x,i)=>!i||x===d[i-1]+1)||d.every((x,i)=>!i||x===d[i-1]-1))return 'PIN cannot be a sequence like 1234 or 4321';
+  if(p[0]===p[2]&&p[1]===p[3])return 'PIN cannot repeat a pair like 1212';if(p[0]===p[1]&&p[2]===p[3])return 'PIN cannot be two pairs like 1122';
+  if(['2580','0852','1004','2000','6969','1010','0007','1357','2468','7777','5683','0911'].includes(p))return 'This PIN is too common';
+  if(+p>=1940&&+p<=2039)return 'PIN cannot be a year';if(String(sap).slice(-4)===p)return 'PIN cannot be the end of your SAP ID';return ''}
+function startSap(){sess=null;user='';signSap='';$('sapIn').value='';$('sapMsg').textContent='';go('sap');setTimeout(()=>$('sapIn').focus(),50)}
+$('sapIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('sapGo').click()});
+$('sapGo').addEventListener('click',async()=>{
+  const sap=$('sapIn').value.trim().replace(/\D/g,'');if(sap.length<3){$('sapMsg').textContent='Enter your SAP ID';return}
+  const b=$('sapGo');b.disabled=true;$('sapMsg').textContent='Checking…';
+  try{const r=await api('lookup',{sap});
+    if(!r.exists){$('sapMsg').textContent='This SAP ID is not registered. Ask your admin to add you.';return}
+    if(r.locked){$('sapMsg').textContent='Too many wrong PINs. Try again in 15 minutes or ask your admin to unlock you.';return}
+    signSap=sap;signName=r.first||'';$('sapMsg').textContent='';
+    if(!r.hasPin){$('np1').value='';$('np2').value='';$('npMsg').textContent='';$('npTitle').textContent='Hi '+signName+', choose your PIN';go('newpin');setTimeout(()=>$('np1').focus(),50)}
+    else showPin(false)}
+  catch(e){const k=known()[sap];
+    if(k){signSap=sap;signName=k.name.split(' ')[0];showPin(true)}
+    else $('sapMsg').textContent=API_URL?'No internet. Your first sign-in on this phone needs internet.':'Sign-in is not set up yet (server link missing).'}
+  finally{b.disabled=false}});
+function showPin(offline){entry='';paintDots();$('pinMsg').textContent=offline?'Offline: using the PIN saved on this phone':'';
+  $('pinTitle').textContent='Hi '+signName;$('pinSub').textContent='Enter your PIN · SAP '+signSap;
+  const f=known()[signSap];$('faceBtn').hidden=!(f&&f.cred);go('pin')}
+$('notMe').addEventListener('click',startSap);
+$('npBack').addEventListener('click',startSap);
+$('npGo').addEventListener('click',async()=>{const a=$('np1').value,b=$('np2').value;const bad=pinProblem(a,signSap);
+  if(bad){$('npMsg').textContent=bad;return}if(a!==b){$('npMsg').textContent='The two PINs do not match';return}
+  $('npGo').disabled=true;try{const r=await api('setPin',{sap:signSap,pin:a});if(!r.ok){$('npMsg').textContent=r.error||'Could not save the PIN';return}await signedIn(r,a)}
+  catch(e){$('npMsg').textContent='No internet. Connect and try again.'}finally{$('npGo').disabled=false}});
 let entry='';
 const keys=['1','2','3','4','5','6','7','8','9','','0','del'];
 $('keys').innerHTML=keys.map(k=>k===''?'<span></span>':k==='del'?'<button data-k="del" aria-label="Delete digit">⌫</button>':`<button data-k="${k}">${k}</button>`).join('');
 $('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='del')entry=entry.slice(0,-1);else if(entry.length<4)entry+=k;paintDots();if(entry.length===4)check()});
 function paintDots(){[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i<entry.length))}
-function fnv(s){let h=0x811c9dc5;for(const c of new TextEncoder().encode(s)){h^=c;h=Math.imul(h,0x01000193)>>>0}return h}
-async function check(){
-  const s='metco-pm:'+entry;let ok=false;
-  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));ok=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===PIN_SHA}catch(e){ok=fnv(s)===PIN_FNV}
-  if(ok){entry='';paintDots();$('pinMsg').textContent='';go('home')}
-  else{$('pinMsg').textContent='Wrong PIN, try again';$('dots').classList.add('shake');setTimeout(()=>{$('dots').classList.remove('shake');entry='';paintDots()},380)}
-}
-function lock(){entry='';paintDots();$('whoPin').textContent='';$('pinMsg').textContent='';go('pin')}
+function wrongPin(msg){$('pinMsg').textContent=msg;$('dots').classList.add('shake');setTimeout(()=>{$('dots').classList.remove('shake');entry='';paintDots()},380)}
+async function check(){const pin=entry;
+  try{const r=await api('login',{sap:signSap,pin});
+    if(r.ok)return signedIn(r,pin);
+    if(r.error==='locked')return wrongPin('Too many wrong PINs. Locked for '+(r.minutes||15)+' minutes.');
+    return wrongPin('Wrong PIN'+(r.left?' · '+r.left+' tries left':''))}
+  catch(e){ // offline: only for people who signed in on this phone before
+    const k=known()[signSap];if(!k)return wrongPin('No internet');
+    if(await pinHash(signSap,pin,k.salt)===k.hash){sess={token:null,sap:signSap,name:k.name,admin:false,offline:true};user=k.name;entry='';paintDots();toast('Offline: reports will upload when you are back online');go('home')}
+    else wrongPin('Wrong PIN')}}
+async function signedIn(r,pin){
+  sess={token:r.token,sap:r.sap,name:r.name,admin:!!r.admin};user=r.name;entry='';paintDots();
+  const k=known(),salt=(k[r.sap]&&k[r.sap].salt)||crypto.getRandomValues(new Uint32Array(2)).join('-');
+  k[r.sap]=Object.assign(k[r.sap]||{},{name:r.name,salt,hash:pin?await pinHash(r.sap,pin,salt):(k[r.sap]&&k[r.sap].hash)});setKnown(k);
+  go('home');uploadPending();
+  if(pin&&!k[r.sap].cred&&!k[r.sap].noFace&&await faceAvailable())$('ovFace').hidden=false}
+async function faceAvailable(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+$('faceNo').addEventListener('click',()=>{$('ovFace').hidden=true;const k=known();if(sess&&k[sess.sap]){k[sess.sap].noFace=true;setKnown(k)}});
+$('faceYes').addEventListener('click',async()=>{$('ovFace').hidden=true;if(!sess)return;
+  try{const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'PM Report Checker'},
+      user:{id:new TextEncoder().encode('pmc-'+sess.sap),name:sess.sap,displayName:sess.name},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
+    const r=await api('registerDevice',{token:sess.token,label:(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||''});
+    if(!r.ok)throw new Error(r.error);const k=known();k[sess.sap].cred=b64u(cred.rawId);k[sess.sap].dev=r.deviceToken;setKnown(k);toast('Face ID is on for this phone')}
+  catch(e){toast('Face ID was not set up. You can keep using your PIN.')}});
+$('faceBtn').addEventListener('click',async()=>{const k=known()[signSap];if(!k||!k.cred)return;
+  try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64u(k.cred)}],userVerification:'required',timeout:60000}})}
+  catch(e){$('pinMsg').textContent='Face ID cancelled. Use your PIN.';return}
+  try{const r=await api('deviceLogin',{sap:signSap,deviceToken:k.dev});if(r.ok)return signedIn(r,null);
+    if(r.error==='device not recognised'){const kk=known();delete kk[signSap].cred;delete kk[signSap].dev;setKnown(kk);$('faceBtn').hidden=true}
+    $('pinMsg').textContent=r.error==='locked'?'Account locked. Ask your admin.':'Face ID sign-in was removed. Use your PIN.'}
+  catch(e){sess={token:null,sap:signSap,name:k.name,admin:false,offline:true};user=k.name;toast('Offline: reports will upload when you are back online');go('home')}});
+function endSession(){if(sess&&sess.token)api('logout',{token:sess.token}).catch(()=>{});startSap()}
+function lock(){endSession()}
 $('lockBtn').addEventListener('click',lock);
 let hiddenAt=0;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>120000&&$('s-pin').hidden&&$('s-setup').hidden)lock()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>120000&&sess)lock()});
 
 /* ---------- home ---------- */
-const KIND={'Empty':'bad','Not today':'bad','Can’t read':'warn','Both ticked':'bad','Too many ticked':'bad','Missing':'bad','Incorrect':'bad','Out of range':'bad','Unchecked':'warn','Unreadable':'warn','Conflict':'warn','Photo':'warn','Not reviewed':'warn'};
+const KIND={'Not in list':'bad','Not a HI-Scan':'bad','Can’t check':'warn','Empty':'bad','Not today':'bad','Can’t read':'warn','Both ticked':'bad','Too many ticked':'bad','Missing':'bad','Incorrect':'bad','Out of range':'bad','Unchecked':'warn','Unreadable':'warn','Conflict':'warn','Photo':'warn','Not reviewed':'warn'};
 const pill=(txt,k)=>`<span class="pill" style="color:var(--${k});background:var(--${k}bg)">${esc(txt)}</span>`;
+let cloud=[],cloudAt=0;
 async function renderHome(){
-  $('hello').textContent='';
+  if(!sess){startSap();return}
+  $('hello').textContent='Hello, '+sess.name+(sess.offline?' · offline':'');$('adminBtn').hidden=!sess.admin;
   const q=$('search').value.trim().toLowerCase();
-  const list=(await allReports()).sort((a,b)=>b.created-a.created).filter(r=>!q||(r.name+' '+r.serial+' '+r.unit+' '+r.formDate).toLowerCase().includes(q));
-  $('hist').innerHTML=list.length?list.map(r=>`<button data-id="${esc(r.id)}"><span class="nm">${esc(r.name)}</span><span class="row lbl"><span>${esc(fmtTime(r.created))}</span>${r.issues.length?pill(r.issues.length+(r.issues.length===1?' alert':' alerts'),'warn'):pill('No alerts','ok')}</span></button>`).join('')
+  const local=(await allReports()).filter(r=>!r.sap||r.sap===sess.sap);
+  const ids=new Set(local.map(r=>r.id));
+  const remote=cloud.filter(r=>!ids.has(r.id)).map(r=>({id:r.id,name:r.name,created:new Date(r.checkedOn).getTime()||0,issues:r.alerts,remote:r}));
+  const list=local.concat(remote).sort((a,b)=>b.created-a.created).filter(r=>!q||(r.name+' '+(r.serial||'')).toLowerCase().includes(q));
+  $('hist').innerHTML=list.length?list.map(r=>{const n=r.remote?r.remote.alertCount:r.issues.length;const up=r.remote?'':(r.uploaded?'':' · not uploaded yet');
+      return `<button data-id="${esc(r.id)}"><span class="nm">${esc(r.name)}</span><span class="row lbl"><span>${esc(fmtTime(r.created))}${up}</span>${n?pill(n+(n===1?' alert':' alerts'),'warn'):pill('No alerts','ok')}</span></button>`}).join('')
     :`<div class="empty">${q?'No reports match your search.':'No reports yet. Tap <b>New check</b> to photograph your first PM report.'}</div>`;
+  if(sess.token&&Date.now()-cloudAt>30000){cloudAt=Date.now();try{const h=await api('history',{token:sess.token});if(h.ok){cloud=h.reports;renderHome()}}catch(e){}}
 }
 $('search').addEventListener('input',renderHome);
-$('hist').addEventListener('click',async e=>{const b=e.target.closest('button[data-id]');if(!b)return;const r=(await allReports()).find(x=>x.id===b.dataset.id);if(r)showReport(r,false)});
+$('hist').addEventListener('click',async e=>{const b=e.target.closest('button[data-id]');if(!b)return;const r=(await allReports()).find(x=>x.id===b.dataset.id);if(r)return showReport(r,false);
+  const c=cloud.find(x=>x.id===b.dataset.id);if(c)showRemote(c)});
+$('adminBtn').addEventListener('click',()=>{admTab='reports';openAdmin()});
 $('newBtn').addEventListener('click',()=>go('tpl'));
 $('tplHiscan').addEventListener('click',()=>go('cap'));
 
@@ -545,6 +668,19 @@ function uniqueAnchor(cv,tp,x,y,w,h){ // skip printed blocks that look the same 
   t.convertTo(tf,cv.CV_32F);sr.convertTo(sf,cv.CV_32F);cv.matchTemplate(sf,tf,r,cv.TM_CCOEFF_NORMED);
   let best=-1;const cx=x-sa,cy=y-sb;for(let j=0;j<r.rows;j++)for(let i=0;i<r.cols;i++){if(Math.abs(i-cx)<8&&Math.abs(j-cy)<8)continue;const v=r.floatAt(j,i);if(v>best)best=v}
   [t,sr,tf,sf,r].forEach(m=>m.delete());return tp.uq[key]=best<0.55}
+function readSerial(cv,model,res){ // handwritten serial number -> best reading + likely alternatives
+  const lab=new cv.Mat(),st=new cv.Mat(),cen=new cv.Mat();const n=cv.connectedComponentsWithStats(res,lab,st,cen,8,cv.CV_32S);
+  let comps=[];for(let i=1;i<n;i++){const a=st.intAt(i,4);if(a>=40)comps.push([st.intAt(i,0),st.intAt(i,1),st.intAt(i,2),st.intAt(i,3),a])}
+  lab.delete();st.delete();cen.delete();comps=comps.filter(c=>c[1]+c[3]>res.rows*0.5).sort((p,q)=>p[0]-q[0]);
+  const g=[];for(const c of comps){const m=g[g.length-1];if(m){const ov=Math.min(m[0]+m[2],c[0]+c[2])-Math.max(m[0],c[0]);if(ov>0.5*Math.min(m[2],c[2])){const x0=Math.min(m[0],c[0]),y0=Math.min(m[1],c[1]),x1=Math.max(m[0]+m[2],c[0]+c[2]),y1=Math.max(m[1]+m[3],c[1]+c[3]);g[g.length-1]=[x0,y0,x1-x0,y1-y0,m[4]+c[4]];continue}}g.push(c)}
+  if(!g.length)return {n:0,best:'',conf:0,cands:[]};
+  const maxh=Math.max(...g.map(c=>c[3])),W=res.cols;
+  const toks=g.filter(c=>c[3]>=0.5*maxh&&c[2]<2.5*c[3]).map(([x,y,w,h])=>{const crop=new Uint8Array(w*h);for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)crop[yy*w+xx]=res.data[(y+yy)*W+x+xx];return predict(model,normDigit(crop,w,h))});
+  const order=p=>Array.from(p,(v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);
+  let beams=[{s:'',pr:1}];
+  for(const p of toks){const o=order(p),opts=[o[0]];if(o[0][0]<0.9&&o[1][0]>=0.05)opts.push(o[1]);
+    beams=beams.flatMap(b=>opts.map(([v,i])=>({s:b.s+i,pr:b.pr*v}))).sort((a,b)=>b.pr-a.pr).slice(0,24)}
+  return {n:toks.length,best:beams[0].s,conf:Math.min(...toks.map(p=>Math.max(...p))),cands:beams.map(b=>b.s)}}
 /* --- main: photo -> list of alerts in form order --- */
 const BANDS=[[0,330],[330,800],[800,1010],[1010,99999]];
 async function readForm(photoUrl,progress){
@@ -590,7 +726,7 @@ async function readForm(photoUrl,progress){
     anchors.length=0;anchors.push(...keep)}
   const shiftAt=(x,y)=>{let w=0,sx=0,sy=0;for(const [ax,ay,dx,dy] of anchors){const d2=(ax-x)**2+(ay-y)**2;if(d2>300*300)continue;const wt=1/(d2*d2+1e4);w+=wt;sx+=wt*dx;sy+=wt*dy}return w?[Math.round(sx/w),Math.round(sy/w)]:[0,0]};
   if(window.__dbg)console.log('TOK anchors '+anchors.length+' '+JSON.stringify(anchors.filter(a=>a[1]>1050).map(a=>[a[0]|0,a[1]|0,a[2],a[3],+a[4].toFixed(2)])));
-  const raw={},dates={};const today=new Date();
+  const raw={},dates={};const today=new Date();let serialRead=null;
   for(const [k,l,sec,kind,x1,y1,x2,y2] of FIELDS){
     const a=Math.round(x1*RS),b=Math.round(y1*RS),c=Math.round(x2*RS),d=Math.round(y2*RS);const P=inks[tileOf((a+c)/2,(b+d)/2)];
     // Small local corrections only when clearly better than staying put (rows repeat, so big jumps are risky).
@@ -605,6 +741,7 @@ async function readForm(photoUrl,progress){
     if(window.__dbg)console.log('TOK '+k+' n='+r.n+' inner='+inner);
     raw[k]=kind==='box'?(r.n>=16||inner>=3):r.n>=(k==='ct_others'?30:Math.max(15,Math.min(30,0.008*(c-a)*(d-b)))); // threshold from the field itself, not the margin
     if(k.endsWith('_date')&&raw[k]){const e2=k==='eng_date'?26:16;const rr=dateCrop(cv,gFull,sc,HB[tileOf((a+c)/2,(b+d)/2)],tp,a,b-24,c-a+e2,d-b+30,dx,dy);if(rr){dates[k]=readDate(cv,model,rr,today);rr.delete()}}
+    if(k==='serial'&&raw[k]){const rr=dateCrop(cv,gFull,sc,HB[tileOf((a+c)/2,(b+d)/2)],tp,a,b-24,c-a+8,d-b+30,dx,dy);if(rr){serialRead=readSerial(cv,model,rr);rr.delete()}}
   }
   { // Online recording: a circle around the printed "(Yes/No)" also counts as an answer
     const a=Math.round(826*RS),b=Math.round(1178*RS),c=Math.round(926*RS),d=Math.round(1212*RS);const P=inks[tileOf((a+c)/2,(b+d)/2)];
@@ -620,12 +757,24 @@ async function readForm(photoUrl,progress){
       if(!nT)alerts.push({kind:'Unchecked',label:'Customer type (GID / RSAF / Customs / Others)',detail:'No option ticked'});
       else if(nT>1)alerts.push({kind:'Too many ticked',label:'Customer type: '+nT+' boxes ticked',detail:'Only one should be ticked. Ticked: '+[['GID',raw.ct_gid],['RSAF',raw.ct_rsaf],['Customs',raw.ct_customs],['Others',raw.ct_others]].filter(x=>x[1]).map(x=>x[0]).join(', ')});continue}
     if(!raw[k]){alerts.push({kind:kind==='box'?'Unchecked':'Empty',label:l,detail:k==='online'?'Write Yes or No on the line, or circle one':''});continue}
+    if(k==='serial')alerts.push({kind:'__serial',label:l,detail:''}); // filled in after the asset-list check
     if(dates[k]){const r=dates[k];if(r.state==='incorrect')alerts.push({kind:'Not today',label:l,detail:'Written as '+r.value+' · today is '+dmy(ymd(today)).slice(0,5)});else if(r.state==='unreadable')alerts.push({kind:'Can’t read',label:l,detail:'Check it says today, '+dmy(ymd(today))})}
   }
-  return {ok:true,alerts}}
+  return {ok:true,alerts,serialRead}}
 
+async function serialAlert(sr){ // HI-Scan serial must be in the asset list (checked privately on the server)
+  const L='Serial number';
+  if(!sr||!sr.n||sr.conf<0.4)return {kind:'Can’t read',label:L,detail:'Check it is a HI-Scan serial in the asset list'};
+  cur.serial=sr.best;
+  if(!sess||!sess.token)return {kind:'Can’t check',label:L,detail:'Reads as '+sr.best+' · no internet to check the asset list'};
+  try{const r=await api('checkSerial',{token:sess.token,candidates:sr.cands});
+    if(r.match){cur.serial=r.match;cur.serialStatus='HI-Scan in asset list';return null}
+    if(r.other){cur.serial=r.other;cur.serialStatus='Not a HI-Scan';return {kind:'Not a HI-Scan',label:L,detail:r.other+' is a '+r.type+(r.model?' ('+r.model+')':'')+', not a HI-Scan'}}
+    cur.serialStatus='Not in asset list';
+    return {kind:'Not in list',label:L,detail:(sr.conf>=0.9?'Reads as ':'Reads as about ')+sr.best+' · not a HI-Scan serial in the asset list'}}
+  catch(e){return {kind:'Can’t check',label:L,detail:'Reads as '+sr.best+' · no internet to check the asset list'}}}
 async function showResults(){
-  cur.serial='';cur.unit='HI-SCAN';cur.formDate='';cur.dose='';cur.issues=null;
+  cur.serial='';cur.serialStatus='';cur.unit='HI-SCAN';cur.formDate='';cur.dose='';cur.issues=null;
   $('resMeta').textContent='HI-SCAN PM Report · '+fmtTime(cur.taken);
   $('resTitle').textContent='Checking…';$('resTitle').style.color='var(--pri)';
   $('resList').innerHTML=`<img class="shot" src="${cur.photo}" alt="Captured report photo"><div class="card" id="readMsg" style="text-align:center;font-weight:600">Getting the form reader ready…</div>`;
@@ -634,7 +783,7 @@ async function showResults(){
   try{
     const r=await readForm(cur.photo,m=>{const e=$('readMsg');if(e)e.textContent=m});
     if(!r.ok)issues.push({kind:'Photo',label:'Form not recognised',detail:'Retake with the whole page in view, flat and in focus'});
-    else issues.push(...r.alerts);
+    else{const i=r.alerts.findIndex(x=>x.kind==='__serial');if(i>=0){const sa=await serialAlert(r.serialRead);if(sa)r.alerts[i]=sa;else r.alerts.splice(i,1)}issues.push(...r.alerts)}
   }catch(e){const why=String(e&&e.message||e);
     const detail=navigator.onLine===false?'No internet. Connect once so the reader can be saved on this phone, then retake.'
       :why==='template'?'The file form-hiscan.jpg is missing from the website. Upload it to GitHub.'
@@ -664,28 +813,30 @@ $('confYes').addEventListener('click',()=>{$('ovConfirm').hidden=true;save()});
 const clean=s=>s.replace(/[^A-Za-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');
 async function save(){
   const day=ymd(new Date(cur.taken));
-  const tk=new Date(cur.taken);let base=(cur.serial?'SN'+clean(cur.serial)+'_':'')+'HI-SCAN_'+day+'_'+pad(tk.getHours())+pad(tk.getMinutes());
+  const tk=new Date(cur.taken);let base=(cur.serial&&cur.serialStatus==='HI-Scan in asset list'?'SN'+clean(cur.serial)+'_':'')+'HI-SCAN_'+day+'_'+pad(tk.getHours())+pad(tk.getMinutes());
   const ex=await allReports();let name=base,i=2;while(ex.some(r=>r.name===name))name=base+'_'+(i++);
-  const r={id:String(Date.now())+Math.random().toString(36).slice(2,7),name,created:Date.now(),taken:cur.taken,checker:user,serial:cur.serial,unit:cur.unit,formDate:cur.formDate,dose:cur.dose,template:'HI-SCAN PM Report',issues:cur.issues,photo:cur.photo};
-  await putReport(r);cur=null;showReport(r,true);queueLog(r);
+  const r={id:String(Date.now())+Math.random().toString(36).slice(2,7),name,created:Date.now(),taken:cur.taken,checker:user,sap:sess?sess.sap:'',uploaded:false,serialStatus:cur.serialStatus||'',serial:cur.serial,unit:cur.unit,formDate:cur.formDate,dose:cur.dose,template:'HI-SCAN PM Report',issues:cur.issues,photo:cur.photo};
+  await putReport(r);cur=null;showReport(r,true);
   // Make the PDF straight away and keep it with the report in history.
   try{
-    r.pdf=await makePdf(r);await putReport(r);if(shown&&shown.id===r.id){shown=r;paintPdfState(r)}
+    r.pdf=await makePdf(r);await putReport(r);if(shown&&shown.id===r.id){shown=r;paintPdfState(r)}uploadPending();
     if(!(window.claude&&claude.use)){saveFile(r.pdf,r.name+'.pdf');toast('PDF saved to history and downloaded')}
     else toast('PDF saved to history');
   }catch(e){paintPdfState(r);toast('Report saved. The PDF will be made when you are back online.')}
 }
-async function getPdf(r){if(r.pdf instanceof Blob&&r.pdf.size)return r.pdf;const b=await makePdf(r);r.pdf=b;try{await putReport(r)}catch(e){}return b}
-function paintPdfState(r){const el=$('pdfState');if(!el)return;el.textContent=(r.pdf instanceof Blob&&r.pdf.size)?'PDF saved in history · '+Math.max(1,Math.round(r.pdf.size/1024))+' KB':'PDF not made yet: needs internet once'}
+async function getPdf(r){if(r.pdf instanceof Blob&&r.pdf.size)return r.pdf;
+  if(r.remote){const g=await api('getPdf',{token:sess&&sess.token,id:r.id});if(!g.ok)throw new Error(g.error);const by=Uint8Array.from(atob(g.pdf),c=>c.charCodeAt(0));r.pdf=new Blob([by],{type:'application/pdf'});return r.pdf}const b=await makePdf(r);r.pdf=b;try{await putReport(r)}catch(e){}return b}
+function paintPdfState(r){const el=$('pdfState');if(!el)return;if(r.remote){el.textContent='Saved on the server · PDF opens when you tap Download or Share';return}el.textContent=(r.pdf instanceof Blob&&r.pdf.size)?'PDF saved in history · '+Math.max(1,Math.round(r.pdf.size/1024))+' KB':'PDF not made yet: needs internet once'}
 let shown=null;
 function showReport(r,fresh){
   shown=r;const n=r.issues.length;
   $('repHead').innerHTML=`<h1>${fresh?'Report saved':'Report'}</h1><div style="margin-top:6px">${n?pill(n+(n===1?' alert':' alerts'),'warn'):pill('No alerts','ok')}</div>`;
   $('repName').textContent=r.name+'.pdf';
-  $('repMeta').textContent='Checked by '+(r.checker||'—')+' · '+fmtTime(r.created);
+  $('repMeta').textContent='Checked by '+(r.checker||'—')+(r.sap?' (SAP '+r.sap+')':'')+' · '+fmtTime(r.created)+(r.remote?'':(r.uploaded?' · uploaded':' · not uploaded yet'));
+  $('delBtn').hidden=!!r.remote;$('repImg').hidden=!r.photo;
   $('repIssCap').textContent=n?'ALERTS':'';
   $('repIss').innerHTML=r.issues.map(issueRow).join('');
-  $('repImg').src=r.photo;paintPdfState(r);paintMail(r);go('rep');
+  if(r.photo)$('repImg').src=r.photo;paintPdfState(r);go('rep');
 }
 $('delBtn').addEventListener('click',()=>$('ovDel').hidden=false);
 $('delNo').addEventListener('click',()=>$('ovDel').hidden=true);
@@ -700,7 +851,7 @@ async function makePdf(r){
   doc.setTextColor(255,255,255);doc.setFontSize(10);doc.text('PM Report Check',198,18,{align:'right'});
   doc.setTextColor(16,24,43);doc.setFontSize(16);doc.setFont('helvetica','bold');doc.text(r.template||'HI-SCAN PM Report',12,44);
   doc.setFontSize(10);doc.setFont('helvetica','normal');
-  const meta=[['File',r.name],['Checked by',r.checker||'—'],['Serial number',r.serial||'—'],['Unit type',r.unit||'—'],['Date on form',r.formDate?dmy(r.formDate):'—'],['Photo taken',fmtTime(r.taken)],['Checked on',fmtTime(r.created)],['Result',r.issues.length?r.issues.length+' alert(s)':'No photo alerts (field reading coming next)']];
+  const meta=[['File',r.name],['Checked by',(r.checker||'—')+(r.sap?' (SAP '+r.sap+')':'')],['Serial number',r.serial||'—'],['Unit type',r.unit||'—'],['Date on form',r.formDate?dmy(r.formDate):'—'],['Photo taken',fmtTime(r.taken)],['Checked on',fmtTime(r.created)],['Result',r.issues.length?r.issues.length+' alert(s)':'No photo alerts (field reading coming next)']];
   let y=54;meta.forEach(([k,v])=>{doc.setTextColor(85,92,112);doc.text(k,12,y);doc.setTextColor(16,24,43);doc.text(String(v),55,y);y+=6.5});
   y+=4;doc.setDrawColor(226,224,236);doc.line(12,y,198,y);y+=8;
   doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(r.issues.length?'Alerts':'No alerts',12,y);y+=7;doc.setFontSize(10);
@@ -723,34 +874,59 @@ $('shareBtn').addEventListener('click',async()=>{if(!shown)return;
 
 /* ---------- offline install (only when hosted on its own site) ---------- */
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-/* ---------- send to email (through the company's own email script) ---------- */
-const EMAIL_ENDPOINT=''; // paste the Google Apps Script web-app link here
-const EMAIL_KEY='pmc-7k3x';  // must match the key in the email script
-function paintMail(r){$('mailState').textContent=r.emailedAt?'Emailed '+fmtTime(r.emailedAt):(EMAIL_ENDPOINT?'':'Email sending is not set up yet');}
-$('mailBtn').addEventListener('click',async()=>{if(!shown)return;const b=$('mailBtn');
-  if(!EMAIL_ENDPOINT){toast('Email sending is not set up yet');return}
-  if(shown.emailedAt&&!await askAgain())return;
-  b.disabled=true;b.lastChild.textContent='Sending…';
-  try{const blob=await getPdf(shown);const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(blob)});
-    await fetch(EMAIL_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:EMAIL_KEY,name:shown.name,checker:shown.checker||'',alerts:shown.issues.map(i=>i.kind+': '+i.label),pdf:b64})});
-    shown.emailedAt=Date.now();await putReport(shown);paintMail(shown);toast('Report sent by email')}
-  catch(e){toast(navigator.onLine===false?'No internet. Try again when you are online.':'Could not send. Please try again.')}
-  b.disabled=false;b.lastChild.textContent='Send to email'});
-function askAgain(){return new Promise(res=>{$('ovMail').hidden=false;$('mailNo').onclick=()=>{$('ovMail').hidden=true;res(false)};$('mailYes').onclick=()=>{$('ovMail').hidden=true;res(true)}})}
-/* ---------- report log: one row per saved report, sent to the Google script (text only, no photo) ---------- */
-function queueLog(r){let q=[];try{q=JSON.parse(ls.get('pmc.logq')||'[]')}catch(e){}
-  q.push({key:EMAIL_KEY,type:'log',id:r.id,report:r.name,checkedBy:r.checker||'',checkedOn:new Date(r.created).toISOString(),photoTaken:new Date(r.taken).toISOString(),
-    alertCount:r.issues.length,alerts:r.issues.map(i=>i.kind+': '+i.label+(i.detail?' ('+i.detail+')':'')).join('; ')});
-  ls.set('pmc.logq',JSON.stringify(q.slice(-500)));flushLog()}
-let flushing=false;
-async function flushLog(){if(flushing||!EMAIL_ENDPOINT||navigator.onLine===false)return;flushing=true;
-  try{let q=JSON.parse(ls.get('pmc.logq')||'[]');while(q.length){
-      await fetch(EMAIL_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])});
-      q.shift();ls.set('pmc.logq',JSON.stringify(q))}}catch(e){}flushing=false}
-window.addEventListener('online',flushLog);
+/* ---------- upload: every saved report goes to the private server (with its PDF) ---------- */
+let uploading=false;
+async function uploadPending(){if(uploading||!sess||!sess.token)return;uploading=true;
+  try{for(const r of await allReports()){if(r.uploaded||r.sap!==sess.sap)continue;
+      if(!(r.pdf instanceof Blob)){try{r.pdf=await makePdf(r);await putReport(r)}catch(e){continue}}
+      const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(r.pdf)});
+      const x=await api('saveReport',{token:sess.token,pdf:b64,report:{id:r.id,name:r.name,checkedOn:new Date(r.created).toISOString(),photoTaken:new Date(r.taken).toISOString(),
+        serial:r.serial||'',serialStatus:r.serialStatus||'',alertCount:r.issues.length,alerts:r.issues.map(i=>i.kind+': '+i.label+(i.detail?' ('+i.detail+')':''))}});
+      if(x.ok){r.uploaded=true;await putReport(r);cloudAt=0;if(shown&&shown.id===r.id){shown=r;$('repMeta').textContent=$('repMeta').textContent.replace('not uploaded yet','uploaded')}}else break}}
+  catch(e){}uploading=false;if(!$('s-home').hidden)renderHome()}
+window.addEventListener('online',()=>{if(sess&&sess.offline&&API_URL)toast('Back online. Sign in again to upload your reports.');uploadPending()});
+function showRemote(c){showReport({id:c.id,name:c.name,created:new Date(c.checkedOn).getTime(),checker:c.checkedBy,sap:c.sap,
+  issues:c.alerts.map(a=>{const m=a.match(/^([^:]+):\s*(.*)$/);return {kind:m?m[1]:'',label:m?m[2]:a,detail:''}}),remote:true},false)}
+/* ---------- admin: add, edit and remove users, assets and reports (admin SAP IDs only) ---------- */
+let admTab='reports',admRows=[];
+function form(title,fields,extra,onSave){
+  $('formTitle').textContent=title;$('formMsg').textContent='';
+  $('formBody').innerHTML=fields.map(f=>f.type==='check'?`<label class="row" style="justify-content:flex-start;gap:10px"><input type="checkbox" id="ff_${f.k}" ${f.value?'checked':''} style="width:22px;height:22px">${esc(f.label)}</label>`
+    :`<label class="lbl" style="display:flex;flex-direction:column;gap:6px">${esc(f.label)}<input class="f" id="ff_${f.k}" value="${esc(f.value||'')}" ${f.ro?'readonly':''} ${f.num?'inputmode="numeric"':''}></label>`).join('')
+    +(extra||[]).map((x,i)=>`<button class="btn out" data-x="${i}" style="${x.danger?'color:var(--bad);border-color:var(--bad)':''}">${esc(x.label)}</button>`).join('');
+  $('formYes').hidden=!onSave;$('ovForm').hidden=false;
+  const val=()=>Object.fromEntries(fields.map(f=>[f.k,f.type==='check'?$('ff_'+f.k).checked:$('ff_'+f.k).value.trim()]));
+  const run=async fn=>{$('formMsg').textContent='Saving…';try{const r=await fn(val());if(r&&r.ok===false){$('formMsg').textContent=r.error||'Failed';return}$('ovForm').hidden=true;loadAdmin()}catch(e){$('formMsg').textContent='No internet'}};
+  $('formYes').onclick=()=>onSave&&run(onSave);$('formNo').onclick=()=>{$('ovForm').hidden=true};
+  $('formBody').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=extra[+b.dataset.x];if(x.go){$('ovForm').hidden=true;x.go();return}run(x.fn)})}
+function openAdmin(){go('admin');paintTabs();loadAdmin()}
+function paintTabs(){$('admTabs').querySelectorAll('button').forEach(b=>{b.className=b.dataset.t===admTab?'y':''});$('admAdd').hidden=admTab==='reports';$('admSearch').value=''}
+$('admTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;admTab=b.dataset.t;paintTabs();loadAdmin()});
+$('admSearch').addEventListener('input',renderAdmin);
+async function loadAdmin(){$('admInfo').textContent='Loading…';$('admList').innerHTML='';
+  try{if(admTab==='reports'){const h=await api('history',{token:sess.token,all:true});if(!h.ok)throw new Error(h.error);admRows=h.reports}
+    else{const r=await api('adminList',{token:sess.token,what:admTab});if(!r.ok)throw new Error(r.error);admRows=r.rows}
+    renderAdmin()}catch(e){$('admInfo').textContent=String(e.message)==='admins only'?'Admins only.':'Could not load. Check the internet.'}}
+function renderAdmin(){const q=$('admSearch').value.trim().toLowerCase();
+  const rows=admRows.filter(r=>!q||JSON.stringify(r).toLowerCase().includes(q));const shown=rows.slice(0,150);
+  $('admInfo').textContent=rows.length+' '+admTab+(rows.length>150?' · showing the first 150, search to narrow':'');
+  $('admList').innerHTML=shown.map((r,i)=>{
+    if(admTab==='reports')return `<button data-i="${i}"><span class="nm">${esc(r.name)}</span><span class="row lbl"><span>${esc(r.checkedBy)} · SAP ${esc(r.sap)} · ${esc(fmtTime(new Date(r.checkedOn).getTime()))}</span>${r.alertCount?pill(r.alertCount+' alerts','warn'):pill('No alerts','ok')}</span></button>`;
+    if(admTab==='users')return `<button data-i="${i}"><span class="nm">${esc(r[1]+' '+r[2])} · SAP ${esc(r[0])}</span><span class="row lbl"><span>PIN: ${r[3]?esc(r[3]):'not set yet'}${/yes/i.test(r[4])?' · Admin':''}</span>${r[6]&&new Date(r[6])>new Date()?pill('Locked','bad'):''}</span></button>`;
+    return `<button data-i="${i}"><span class="nm">${esc(r[0])}</span><span class="lbl">${esc(r[1])}${r[2]?' · '+esc(r[2]):''}</span></button>`}).join('')||'<div class="empty">Nothing found.</div>';
+  $('admList').onclick=e=>{const b=e.target.closest('button[data-i]');if(b)editRow(shown[+b.dataset.i])}}
+function editRow(r){const T=sess.token;
+  if(admTab==='reports')return form(r.name,[],[{label:'Open report',go:()=>showRemote(r)},{label:'Delete report and its PDF',danger:true,fn:()=>api('adminDeleteReport',{token:T,id:r.id})}],null);
+  if(admTab==='users')return form('User · SAP '+r[0],[{k:'first',label:'First name',value:r[1]},{k:'last',label:'Last name',value:r[2]},{k:'admin',label:'Admin',type:'check',value:/yes/i.test(r[4])}],
+    [{label:'Reset PIN (they choose a new one)',fn:()=>api('adminResetPin',{token:T,sap:r[0]})},{label:'Unlock',fn:()=>api('adminUnlock',{token:T,sap:r[0]})},{label:'Remove user',danger:true,fn:()=>api('adminDeleteUser',{token:T,sap:r[0]})}],
+    v=>api('adminSaveUser',{token:T,user:{sap:r[0],first:v.first,last:v.last,admin:v.admin}}));
+  form('Asset',[{k:'serial',label:'Serial number',value:r[0],ro:true},{k:'type',label:'Machine type',value:r[1]},{k:'model',label:'Model',value:r[2]}],
+    [{label:'Delete asset',danger:true,fn:()=>api('adminDeleteAsset',{token:T,serial:r[0]})}],v=>api('adminSaveAsset',{token:T,asset:v}))}
+$('admAdd').addEventListener('click',()=>{const T=sess.token;
+  if(admTab==='users')form('Add user',[{k:'sap',label:'SAP ID',num:true},{k:'first',label:'First name'},{k:'last',label:'Last name'},{k:'admin',label:'Admin',type:'check',value:false}],[],v=>api('adminSaveUser',{token:T,user:v}));
+  else form('Add asset',[{k:'serial',label:'Serial number'},{k:'type',label:'Machine type',value:'HI - Scan'},{k:'model',label:'Model'}],[],v=>api('adminSaveAsset',{token:T,asset:v}))});
 /* ---------- start ---------- */
-if(user)lock();else go('setup');
-setTimeout(flushLog,3000);
+startSap();
 }
 </script>
 </body>
