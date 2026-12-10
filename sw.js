@@ -1,5 +1,5 @@
 // PM Checker – offline support. Bump VERSION when uploading a new index.html.
-const VERSION = 'pmc-v13';
+const VERSION = 'pmc-v17';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './form-hiscan.jpg', './digits-model.json'];
 
 self.addEventListener('install', e => {

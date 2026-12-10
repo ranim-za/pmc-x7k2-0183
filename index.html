@@ -72,7 +72,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
 <section id="s-setup" class="scr dark" hidden>
   <div class="badge" aria-hidden="true">PM</div>
   <h1>PM Report Checker</h1>
-  <p>First time on this phone. Enter your name: every report you check will be tagged with it.</p>
+  <p>First time on this phone only. Enter your name once: it is printed on every report you check.</p>
   <label class="lbl" style="color:#C9D3E6;display:flex;flex-direction:column;gap:6px">Your full name
     <input id="nameIn" class="f" style="color:#10182B;background:#fff" autocomplete="name" placeholder="e.g. Ahmed Al-Harbi"></label>
   <button class="btn" style="background:#fff;color:#003063" id="nameGo">Continue</button>
@@ -89,7 +89,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
   <p id="pinMsg" style="text-align:center;min-height:24px;color:#FFB4A8"></p>
   <div class="keys" id="keys"></div>
   <p style="text-align:center;font-size:13px;margin-top:auto" id="whoPin"></p>
-  <p style="text-align:center;font-size:12px;color:#9FB0D0">Version 13 · 7 Dec 2026</p>
+  <p style="text-align:center;font-size:12px;color:#9FB0D0">Version 17 · 10 Dec 2026</p>
 </section>
 
 <!-- HOME -->
@@ -104,7 +104,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
   </div>
   <div class="pad">
     <input id="search" class="f" type="search" placeholder="Search serial, unit or date" aria-label="Search reports">
-    <div class="row"><div class="cap">HISTORY ON THIS PHONE</div><span class="lbl" style="font-size:12px;font-weight:400">v13</span></div>
+    <div class="row"><div class="cap">HISTORY ON THIS PHONE</div><span class="lbl" style="font-size:12px;font-weight:400">v17</span></div>
     <div class="hist" id="hist"></div>
   </div>
 </section>
@@ -116,7 +116,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
     <h1>Which report?</h1>
     <button class="card" id="tplHiscan" style="text-align:left;border:2px solid var(--pri);cursor:pointer;display:flex;flex-direction:column;gap:4px">
       <span style="font-weight:700;font-size:16px">HI-SCAN – Preventive Maintenance Report</span>
-      <span class="lbl">XCT · 1 page</span>
+      <span class="lbl">HS 100100 · 1 page</span>
     </button>
     <div class="card" style="background:var(--lav);border-style:dashed;display:flex;flex-direction:column;gap:4px">
       <span style="font-weight:700">8 more templates</span><span class="lbl">Coming later</span>
@@ -145,7 +145,7 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
 .swipe input::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:52px;border-radius:26px;background:var(--pri);border:0;box-shadow:0 2px 8px rgba(0,30,70,.35)}
 .swipe input::-moz-range-thumb{width:52px;height:52px;border-radius:26px;background:var(--pri);border:0}
 .ov{position:fixed;inset:0;background:rgba(5,12,30,.55);display:flex;z-index:20}
-.ov[hidden]{display:none}
+.ov[hidden],#camView[hidden]{display:none!important}
 .sheet{margin-top:auto;width:100%;max-width:520px;margin-inline:auto;background:var(--card);border-radius:22px 22px 0 0;padding:22px 22px 30px;display:flex;flex-direction:column;gap:12px}
 .dlg{margin:auto 20px;width:100%;max-width:480px;background:var(--card);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px;max-height:85vh}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#10182B;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:90vw}
@@ -158,11 +158,15 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
     <h1>Photograph the report</h1>
     <div class="drop">
       <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-      <span class="lbl">Rule: every field filled, every box ticked, date = today.<br>Whole page in frame, flat, good light, no shadows or fingers on the form.</span>
-      <label class="btn" for="camIn" style="cursor:pointer">Take photo</label>
+      <span class="lbl">Rule: every field filled, every box ticked, date = today.<br>On Android the flash turns on by itself.<br>Whole page in frame, flat, good light, no shadows or fingers on the form.</span>
+      <div role="note" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px 16px;border-radius:14px;background:var(--warnbg);color:var(--warn);border:2px solid var(--warn);font-weight:800;font-size:17px;letter-spacing:.02em">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>PLEASE TURN ON FLASH</div>
+      <div id="capBtns" style="display:flex;flex-direction:column;gap:14px;width:100%">
+      <label class="btn" for="camIn" style="cursor:pointer" id="takeLbl">Take photo</label>
       <input id="camIn" type="file" accept="image/*,.heic,.heif,.HEIC,.HEIF,.avif,.webp,.dng" capture="environment" hidden>
       <label class="btn out" for="galIn" style="cursor:pointer">Choose from gallery</label>
       <input id="galIn" type="file" accept="image/*,.heic,.heif,.HEIC,.HEIF,.avif,.webp,.dng" hidden>
+      </div>
     </div>
   </div>
 </section>
@@ -209,6 +213,8 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
       <button class="btn" id="pdfBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download</button>
       <button class="btn out" id="shareBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Share</button>
     </div>
+    <button class="btn" id="mailBtn" style="background:#0B6E4F;color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Send to email</button>
+    <span class="lbl" id="mailState"></span>
     <div class="cap" id="repIssCap"></div>
     <div id="repIss" style="display:flex;flex-direction:column;gap:8px"></div>
     <img id="repImg" class="shot" alt="Report photo">
@@ -233,6 +239,18 @@ input.f{height:48px;border-radius:12px;border:1px solid var(--line);background:v
   <h2>Delete report?</h2><div class="lbl">It will be removed from this phone. This can't be undone.</div>
   <div class="grid2"><button class="btn out" id="delNo">Cancel</button><button class="btn" style="background:var(--bad);color:#fff" id="delYes">Delete</button></div>
 </div></div>
+<div class="ov" id="ovMail" hidden><div class="dlg">
+  <h2>Send again?</h2><div class="lbl">This report was already emailed. Send it one more time?</div>
+  <div class="grid2"><button class="btn out" id="mailNo">Cancel</button><button class="btn" id="mailYes">Send again</button></div>
+</div></div>
+<div id="camView" hidden style="position:fixed;inset:0;background:#000;z-index:25;display:flex;flex-direction:column">
+  <video id="camVid" autoplay playsinline muted style="flex:1;min-height:0;width:100%;object-fit:contain;background:#000"></video>
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 22px 28px;gap:12px">
+    <button class="btn ghost" id="camCancel" style="width:auto;color:#fff">Cancel</button>
+    <button id="camShot" aria-label="Take photo" style="width:76px;height:76px;border-radius:38px;border:4px solid #fff;background:transparent;padding:5px;cursor:pointer"><span style="display:block;width:100%;height:100%;border-radius:50%;background:#fff"></span></button>
+    <button class="btn ghost" id="camFlash" style="width:auto;color:#FFD166">Flash on</button>
+  </div>
+</div>
 <div id="toast" class="toast" hidden></div>
 </div>
 
@@ -262,7 +280,7 @@ function go(s){screens.forEach(k=>$(map[k]).hidden=k!==s);window.scrollTo(0,0);i
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 
 /* ---------- name + PIN ---------- */
-let user='';
+let user=ls.get('metco.name')||'';
 $('nameGo').addEventListener('click',()=>{const v=$('nameIn').value.trim();if(v.length<2){$('nameIn').focus();return}user=v;ls.set('metco.name',v);lock()});
 let entry='';
 const keys=['1','2','3','4','5','6','7','8','9','','0','del'];
@@ -346,6 +364,22 @@ function onFile(fromCam){return async e=>{
   cur={photo,mean,sharp,taken,fromCam,answers:{}};showResults();
 }}
 $('camIn').addEventListener('change',onFile(true));
+// Android: our own camera screen so the flash (torch) can be switched on automatically. Other phones use the normal camera.
+const isAndroid=/Android/i.test(navigator.userAgent);let camStream=null,torchOn=false;
+async function openCam(){
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}},audio:false})}catch(e){return false}
+  const v=$('camVid');v.srcObject=camStream;$('camView').hidden=false;
+  const tr=camStream.getVideoTracks()[0];torchOn=false;
+  try{await new Promise(r=>setTimeout(r,400));const caps=tr.getCapabilities?tr.getCapabilities():{};if(caps.torch){await tr.applyConstraints({advanced:[{torch:true}]});torchOn=true}}catch(e){}
+  $('camFlash').textContent=torchOn?'Flash on':'No flash';$('camFlash').disabled=!torchOn;return true}
+function closeCam(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$('camView').hidden=true}
+if(isAndroid){const nt=document.querySelector('#s-cap [role=note]');if(nt)nt.lastChild.textContent='FLASH TURNS ON AUTOMATICALLY'}
+$('takeLbl').addEventListener('click',async e=>{if(!isAndroid||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;e.preventDefault();if(!await openCam())$('camIn').click()});
+$('camCancel').addEventListener('click',closeCam);
+$('camFlash').addEventListener('click',async()=>{const tr=camStream&&camStream.getVideoTracks()[0];if(!tr)return;torchOn=!torchOn;try{await tr.applyConstraints({advanced:[{torch:torchOn}]})}catch(e){}$('camFlash').textContent=torchOn?'Flash on':'Flash off'});
+$('camShot').addEventListener('click',async()=>{const v=$('camVid');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));closeCam();if(!blob)return;
+  onFile(true)({target:{files:[new File([blob],'camera.jpg',{type:'image/jpeg',lastModified:Date.now()})],value:''}})});
 $('galIn').addEventListener('change',onFile(false));
 
 /* ---------- review ---------- */
@@ -397,7 +431,7 @@ function photoIssues(){
   return out;
 }
 /* ---------- form reader: runs on the phone with OpenCV (loaded once, then kept offline) ---------- */
-const FIELDS=[["engineer", "Engineer / Technician", "Top section", "line", 280, 271, 1090, 299, null], ["unittype", "Unit type", "Top section", "line", 250, 306, 580, 334, null], ["serial", "Serial number", "Top section", "line", 697, 306, 1010, 334, null], ["location", "Installation site / Location", "Top section", "line", 297, 340, 942, 368, null], ["customer", "Customer", "Top section", "line", 1022, 344, 1135, 372, null], ["l00", "Safety check carried out", "Left checklist", "box", 575, 393, 595, 410, null], ["l01", "Unit housing checked", "Left checklist", "box", 575, 424, 595, 441, null], ["l02", "Unit cleaned (outside and inside)", "Left checklist", "box", 575, 456, 595, 473, null], ["l03", "Light barrier cleaned and checked", "Left checklist", "box", 574, 487, 594, 504, null], ["l04", "Operating elements checked", "Left checklist", "box", 575, 518, 595, 535, null], ["l05", "PE wiring checked", "Left checklist", "box", 575, 550, 595, 567, null], ["l06", "Supply voltage checked", "Left checklist", "box", 574, 582, 594, 599, null], ["l07", "Emergency Stop keys checked", "Left checklist", "box", 574, 613, 594, 630, null], ["l08", "Interlock system checked", "Left checklist", "box", 574, 644, 594, 661, null], ["l09", "Lamp current monitor checked", "Left checklist", "box", 574, 675, 594, 692, null], ["l10", "Conveyor belts checked and cleaned", "Left checklist", "box", 575, 706, 595, 723, null], ["l11", "Safety roller at input and output checked", "Left checklist", "box", 575, 738, 595, 755, null], ["l12", "Non-motorized feed/discharge conveyors checked", "Left checklist", "box", 575, 769, 595, 786, null], ["l13", "Modular plastic belt conveyor checked", "Left checklist", "box", 575, 801, 595, 818, null], ["l14", "Drive shaft bearing lubricated", "Left checklist", "box", 575, 833, 595, 850, null], ["l15", "Roller conveyor checked", "Left checklist", "box", 575, 865, 595, 882, null], ["l16", "Turntable conveyor checked and lubricated", "Left checklist", "box", 573, 896, 593, 913, null], ["l17", "Motors checked", "Left checklist", "box", 573, 932, 593, 949, null], ["l18", "Motor oil changed", "Left checklist", "box", 573, 965, 593, 982, null], ["l19", "Driving chains checked and lubricated", "Left checklist", "box", 572, 999, 592, 1016, null], ["l20", "UPS unit checked and serviced", "Left checklist", "box", 571, 1032, 591, 1049, null], ["l21", "Frequency converter setting checked", "Left checklist", "box", 571, 1067, 591, 1084, null], ["l22", "Tracking of conveyor belts checked", "Left checklist", "box", 571, 1097, 591, 1114, null], ["l23", "Fans checked and filter mats checked", "Left checklist", "box", 571, 1126, 591, 1143, null], ["l24", "Unit configuration checked", "Left checklist", "box", 571, 1186, 591, 1203, null], ["l25", "Generate diagnosis report and rectify any procedure errors", "Left checklist", "box", 571, 1218, 591, 1235, null], ["r0", "Alignment of X-ray beams checked", "Right checklist", "box", 1073, 679, 1093, 696, null], ["r1", "Calibration and shutter units checked", "Right checklist", "box", 1073, 709, 1093, 726, null], ["r2", "Line signal and detector module checked", "Right checklist", "box", 1073, 742, 1093, 759, null], ["r3", "Monitor setting checked", "Right checklist", "box", 1073, 773, 1093, 790, null], ["r4", "Unit calibrated", "Right checklist", "box", 1073, 803, 1093, 820, null], ["g_heater_A", "Heater (X-rays off) – column A", "Generator values", "line", 806, 485, 856, 511, null], ["g_heater_B", "Heater (X-rays off) – column B", "Generator values", "line", 868, 485, 918, 511, null], ["g_heater_C", "Heater (X-rays off) – column C", "Generator values", "line", 930, 485, 980, 511, null], ["g_heater_D", "Heater (X-rays off) – column D", "Generator values", "line", 992, 485, 1042, 511, null], ["g_heatcur_A", "Heater current – column A", "Generator values", "line", 806, 547, 856, 573, null], ["g_heatcur_B", "Heater current – column B", "Generator values", "line", 868, 547, 918, 573, null], ["g_heatcur_C", "Heater current – column C", "Generator values", "line", 930, 547, 980, 573, null], ["g_heatcur_D", "Heater current – column D", "Generator values", "line", 992, 547, 1042, 573, null], ["g_anode_A", "Anode current – column A", "Generator values", "line", 806, 578, 856, 604, null], ["g_anode_B", "Anode current – column B", "Generator values", "line", 868, 578, 918, 604, null], ["g_anode_C", "Anode current – column C", "Generator values", "line", 930, 578, 980, 604, null], ["g_anode_D", "Anode current – column D", "Generator values", "line", 992, 578, 1042, 604, null], ["g_ht_A", "High tension – column A", "Generator values", "line", 806, 609, 856, 635, null], ["g_ht_B", "High tension – column B", "Generator values", "line", 868, 609, 918, 635, null], ["g_ht_C", "High tension – column C", "Generator values", "line", 930, 609, 980, 635, null], ["g_ht_D", "High tension – column D", "Generator values", "line", 992, 609, 1042, 635, null], ["counter", "Counter read off", "Counter", "box", 1074, 838, 1094, 855, null], ["bags", "Number of bags", "Counter", "line", 962, 858, 1150, 886, null], ["hours", "Working hours", "Counter", "line", 952, 890, 1142, 918, null], ["genhours", "Generator's working hours", "Counter", "line", 947, 921, 1142, 949, null], ["alarms", "Automatically detected / Number of alarms", "Counter", "line", 987, 944, 1145, 972, null], ["wire", "Wire detectability", "Functional test", "line", 887, 1013, 1083, 1041, null], ["steel", "Penetration of steel", "Functional test", "line", 887, 1037, 1130, 1065, null], ["grey", "Visible grey levels", "Functional test", "line", 887, 1062, 1148, 1090, null], ["rad_op", "Radiation – operator side", "Radiation test", "line", 838, 1092, 876, 1116, null], ["rad_other", "Radiation – other side", "Radiation test", "line", 1010, 1092, 1073, 1116, null], ["rad_entry", "Radiation – entry", "Radiation test", "line", 660, 1115, 723, 1137, null], ["rad_exit", "Radiation – exit", "Radiation test", "line", 834, 1115, 876, 1137, null], ["rad_avg", "Average external dose at 10 cm", "Radiation test", "line", 750, 1157, 812, 1181, null], ["rso", "RSO sign", "Radiation test", "line", 1010, 1159, 1082, 1183, null], ["online", "Online recording for all images (Yes/No)", "Recording", "line", 917, 1177, 1065, 1205, null], ["stored", "The image was stored since", "Recording", "line", 830, 1204, 1065, 1232, null], ["cond_y", "Perfect service condition – Yes", "Condition", "box", 555, 1315, 575, 1337, "cond"], ["cond_n", "Perfect service condition – No", "Condition", "box", 700, 1316, 720, 1338, "cond"], ["work_y", "Tested and working normally – Yes", "Condition", "box", 555, 1359, 575, 1381, "work"], ["work_n", "Tested and working normally – No", "Condition", "box", 700, 1360, 720, 1382, "work"], ["remarks", "Remarks", "Condition", "line", 150, 1394, 1078, 1422, null], ["eng_name", "Engineer name", "Signatures", "line", 300, 1424, 486, 1452, null], ["eng_sign", "Engineer signature", "Signatures", "line", 525, 1424, 692, 1452, null], ["eng_date", "Engineer date", "Signatures", "line", 780, 1424, 930, 1452, null], ["aud_name", "Auditor name", "Signatures", "line", 137, 1487, 356, 1515, null], ["aud_date", "Auditor date", "Signatures", "line", 406, 1487, 574, 1515, null], ["aud_sign", "Auditor signature", "Signatures", "line", 633, 1487, 758, 1515, null], ["ct_gid", "Customer type – GID", "Signatures", "box", 422, 1542, 441, 1557, "ctype"], ["ct_rsaf", "Customer type – RSAF", "Signatures", "box", 497, 1542, 515, 1557, "ctype"], ["ct_customs", "Customer type – Customs", "Signatures", "box", 598, 1542, 616, 1558, "ctype"], ["ct_others", "Customer type – Others", "Signatures", "line", 688, 1536, 792, 1562, null], ["cust_name", "Customer name", "Signatures", "line", 137, 1561, 356, 1589, null], ["cust_date", "Customer date", "Signatures", "line", 406, 1561, 570, 1589, null], ["cust_sign", "Customer signature", "Signatures", "line", 665, 1561, 884, 1589, null]];
+const FIELDS=[["engineer", "Engineer / Technician", "Top section", "line", 280, 271, 1090, 299, null], ["unittype", "Unit type", "Top section", "line", 250, 306, 580, 334, null], ["serial", "Serial number", "Top section", "line", 697, 306, 1010, 334, null], ["location", "Installation site / Location", "Top section", "line", 297, 340, 942, 368, null], ["customer", "Customer", "Top section", "line", 1022, 344, 1135, 372, null], ["l00", "Safety check carried out", "Left checklist", "box", 575, 393, 595, 410, null], ["l01", "Unit housing checked", "Left checklist", "box", 575, 424, 595, 441, null], ["l02", "Unit cleaned (outside and inside)", "Left checklist", "box", 575, 456, 595, 473, null], ["l03", "Light barrier cleaned and checked", "Left checklist", "box", 574, 487, 594, 504, null], ["l04", "Operating elements checked", "Left checklist", "box", 575, 518, 595, 535, null], ["l05", "PE wiring checked", "Left checklist", "box", 575, 550, 595, 567, null], ["l06", "Supply voltage checked", "Left checklist", "box", 574, 582, 594, 599, null], ["l07", "Emergency Stop keys checked", "Left checklist", "box", 574, 613, 594, 630, null], ["l08", "Interlock system checked", "Left checklist", "box", 574, 644, 594, 661, null], ["l09", "Lamp current monitor checked", "Left checklist", "box", 574, 675, 594, 692, null], ["l10", "Conveyor belts checked and cleaned", "Left checklist", "box", 575, 706, 595, 723, null], ["l11", "Safety roller at input and output checked", "Left checklist", "box", 575, 738, 595, 755, null], ["l12", "Non-motorized feed/discharge conveyors checked", "Left checklist", "box", 575, 769, 595, 786, null], ["l13", "Modular plastic belt conveyor checked", "Left checklist", "box", 575, 801, 595, 818, null], ["l14", "Drive shaft bearing lubricated", "Left checklist", "box", 575, 833, 595, 850, null], ["l15", "Roller conveyor checked", "Left checklist", "box", 575, 865, 595, 882, null], ["l16", "Turntable conveyor checked and lubricated", "Left checklist", "box", 573, 896, 593, 913, null], ["l17", "Motors checked", "Left checklist", "box", 573, 932, 593, 949, null], ["l18", "Motor oil changed", "Left checklist", "box", 573, 965, 593, 982, null], ["l19", "Driving chains checked and lubricated", "Left checklist", "box", 572, 999, 592, 1016, null], ["l20", "UPS unit checked and serviced", "Left checklist", "box", 571, 1032, 591, 1049, null], ["l21", "Frequency converter setting checked", "Left checklist", "box", 571, 1067, 591, 1084, null], ["l22", "Tracking of conveyor belts checked", "Left checklist", "box", 571, 1097, 591, 1114, null], ["l23", "Fans checked and filter mats checked", "Left checklist", "box", 571, 1126, 591, 1143, null], ["l24", "Unit configuration checked", "Left checklist", "box", 571, 1186, 591, 1203, null], ["l25", "Generate diagnosis report and rectify any procedure errors", "Left checklist", "box", 571, 1218, 591, 1235, null], ["r0", "Alignment of X-ray beams checked", "Right checklist", "box", 1073, 679, 1093, 696, null], ["r1", "Calibration and shutter units checked", "Right checklist", "box", 1073, 709, 1093, 726, null], ["r2", "Line signal and detector module checked", "Right checklist", "box", 1073, 742, 1093, 759, null], ["r3", "Monitor setting checked", "Right checklist", "box", 1073, 773, 1093, 790, null], ["r4", "Unit calibrated", "Right checklist", "box", 1073, 803, 1093, 820, null], ["g_heater_A", "Heater (X-rays off) – column A", "Generator values", "line", 806, 485, 856, 511, null], ["g_heater_B", "Heater (X-rays off) – column B", "Generator values", "line", 868, 485, 918, 511, null], ["g_heater_C", "Heater (X-rays off) – column C", "Generator values", "line", 930, 485, 980, 511, null], ["g_heater_D", "Heater (X-rays off) – column D", "Generator values", "line", 992, 485, 1042, 511, null], ["g_heatcur_A", "Heater current – column A", "Generator values", "line", 806, 547, 856, 573, null], ["g_heatcur_B", "Heater current – column B", "Generator values", "line", 868, 547, 918, 573, null], ["g_heatcur_C", "Heater current – column C", "Generator values", "line", 930, 547, 980, 573, null], ["g_heatcur_D", "Heater current – column D", "Generator values", "line", 992, 547, 1042, 573, null], ["g_anode_A", "Anode current – column A", "Generator values", "line", 806, 578, 856, 604, null], ["g_anode_B", "Anode current – column B", "Generator values", "line", 868, 578, 918, 604, null], ["g_anode_C", "Anode current – column C", "Generator values", "line", 930, 578, 980, 604, null], ["g_anode_D", "Anode current – column D", "Generator values", "line", 992, 578, 1042, 604, null], ["g_ht_A", "High tension – column A", "Generator values", "line", 806, 609, 856, 635, null], ["g_ht_B", "High tension – column B", "Generator values", "line", 868, 609, 918, 635, null], ["g_ht_C", "High tension – column C", "Generator values", "line", 930, 609, 980, 635, null], ["g_ht_D", "High tension – column D", "Generator values", "line", 992, 609, 1042, 635, null], ["counter", "Counter read off", "Counter", "box", 1074, 838, 1094, 855, null], ["bags", "Number of bags", "Counter", "line", 962, 858, 1150, 886, null], ["hours", "Working hours", "Counter", "line", 952, 890, 1142, 918, null], ["genhours", "Generator's working hours", "Counter", "line", 947, 921, 1142, 949, null], ["alarms", "Automatically detected / Number of alarms", "Counter", "line", 987, 944, 1145, 972, null], ["wire", "Wire detectability", "Functional test", "line", 887, 1013, 1083, 1041, null], ["steel", "Penetration of steel", "Functional test", "line", 887, 1037, 1130, 1065, null], ["grey", "Visible grey levels", "Functional test", "line", 887, 1062, 1148, 1090, null], ["rad_op", "Radiation – operator side", "Radiation test", "line", 838, 1092, 876, 1116, null], ["rad_other", "Radiation – other side", "Radiation test", "line", 1010, 1092, 1073, 1116, null], ["rad_entry", "Radiation – entry", "Radiation test", "line", 660, 1115, 723, 1137, null], ["rad_exit", "Radiation – exit", "Radiation test", "line", 834, 1115, 876, 1137, null], ["rad_avg", "Average external dose at 10 cm", "Radiation test", "line", 750, 1157, 812, 1181, null], ["rso", "RSO sign", "Radiation test", "line", 1010, 1159, 1082, 1183, null], ["online", "Online recording for all images (Yes/No)", "Recording", "line", 917, 1177, 1065, 1205, null], ["stored", "The image was stored since", "Recording", "line", 830, 1204, 1065, 1232, null], ["cond_y", "Perfect service condition – Yes", "Condition", "box", 555, 1315, 575, 1337, "cond"], ["cond_n", "Perfect service condition – No", "Condition", "box", 700, 1316, 720, 1338, "cond"], ["work_y", "Tested and working normally – Yes", "Condition", "box", 555, 1359, 575, 1381, "work"], ["work_n", "Tested and working normally – No", "Condition", "box", 700, 1360, 720, 1382, "work"], ["remarks", "Remarks", "Condition", "line", 150, 1394, 1078, 1422, null], ["eng_name", "Engineer name", "Signatures", "line", 300, 1424, 486, 1452, null], ["eng_sign", "Engineer signature", "Signatures", "line", 525, 1424, 692, 1452, null], ["eng_date", "Engineer date", "Signatures", "line", 780, 1424, 930, 1452, null], ["aud_name", "Auditor name", "Signatures", "line", 137, 1487, 356, 1515, null], ["aud_date", "Auditor date", "Signatures", "line", 406, 1487, 574, 1515, null], ["aud_sign", "Auditor signature", "Signatures", "line", 633, 1487, 758, 1515, null]];
 const RS=0.8, TPL_URL='form-hiscan.jpg', MODEL_URL='digits-model.json';
 const CV_URL='https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js';
 let cvP=null,tplP=null,modelP=null;
@@ -406,8 +440,9 @@ function loadCv(){if(cvP)return cvP;cvP=new Promise((res,rej)=>{
   if(window.cv&&window.cv.Mat)return res(window.cv);
   const s=document.createElement('script');s.src=CV_URL;s.async=true;
   s.onload=()=>{try{const c=window.cv;if(c&&c.Mat)return res(c);if(c&&typeof c.then==='function'){c.then(m=>{try{delete m.then}catch(e){}window.cv=m;res(m)})}else done(c)}catch(e){rej(e)}};
-  s.onerror=()=>{cvP=null;rej(new Error('cv'))};document.head.appendChild(s)});return cvP}
-function loadModel(){if(modelP)return modelP;modelP=fetch(MODEL_URL).then(r=>{if(!r.ok)throw 0;return r.json()}).then(m=>{
+  s.onerror=()=>{cvP=null;rej(new Error('cv'))};document.head.appendChild(s);
+  setTimeout(()=>{if(!(window.cv&&window.cv.Mat)){cvP=null;rej(new Error('cv'))}},120000)});return cvP}
+function loadModel(){if(modelP)return modelP;modelP=fetch(MODEL_URL).then(r=>{if(!r.ok)throw new Error('model');return r.json()}).then(m=>{
   const raw=Uint8Array.from(atob(m.w),c=>c.charCodeAt(0));const i8=new Int8Array(raw.buffer);let off=0;
   m.L=m.layers.map(l=>{const W=new Float32Array(l.in*l.out);for(let i=0;i<W.length;i++)W[i]=i8[off+i]*l.scale;off+=l.in*l.out;return {n:l.in,o:l.out,W,b:Float32Array.from(l.bias)}});return m}).catch(e=>{modelP=null;throw e});return modelP}
 function predict(m,x){let h=x;m.L.forEach((l,li)=>{const o=new Float32Array(l.o);for(let j=0;j<l.o;j++)o[j]=l.b[j];for(let i=0;i<l.n;i++){const v=h[i];if(!v)continue;const r=i*l.o;for(let j=0;j<l.o;j++)o[j]+=v*l.W[r+j]}
@@ -417,7 +452,7 @@ function inkMat(cv,g,kk=7,bl=25,thr=0.72){ // dark marks relative to local paper
   const out=new cv.Mat(g.rows,g.cols,cv.CV_8U);const a=g.data,b=bg.data,o=out.data;for(let i=0;i<a.length;i++)o[i]=a[i]<thr*(b[i]+1)?255:0;
   k.delete();bg.delete();return out}
 async function loadTemplate(cv){if(tplP)return tplP;tplP=(async()=>{
-  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=TPL_URL});
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('template'));i.src=TPL_URL});
   const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);
   const rgba=cv.imread(c),T=new cv.Mat();cv.cvtColor(rgba,T,cv.COLOR_RGBA2GRAY);rgba.delete();
   const Tink=inkMat(cv,T),Tdil=new cv.Mat(),Tdil3=new cv.Mat(),k5=cv.Mat.ones(5,5,cv.CV_8U),k3=cv.Mat.ones(3,3,cv.CV_8U);
@@ -503,6 +538,13 @@ function dateCrop(cv,gFull,sc,H,tp,x0,y0,w,h,dx,dy){ // re-cut the date from the
   const k3=cv.Mat.ones(3,3,cv.CV_8U);cv.dilate(tz,tz,k3);const I=ink.data,T=tz.data;for(let i=0;i<I.length;i++)if(T[i])I[i]=0;tz.delete();
   const k5=cv.Mat.ones(5,5,cv.CV_8U);cv.morphologyEx(ink,ink,cv.MORPH_CLOSE,k5);cv.morphologyEx(ink,ink,cv.MORPH_OPEN,k3);k3.delete();k5.delete();
   return ink}
+function uniqueAnchor(cv,tp,x,y,w,h){ // skip printed blocks that look the same a row or a column away (they cause wrong matches)
+  tp.uq=tp.uq||{};const key=x+','+y;if(key in tp.uq)return tp.uq[key];
+  const R=30,sa=Math.max(0,x-R),sb=Math.max(0,y-R),sc=Math.min(tp.W,x+w+R),sd=Math.min(tp.H,y+h+R);
+  const t=tp.Tink.roi(new cv.Rect(x,y,w,h)),sr=tp.Tink.roi(new cv.Rect(sa,sb,sc-sa,sd-sb)),tf=new cv.Mat(),sf=new cv.Mat(),r=new cv.Mat();
+  t.convertTo(tf,cv.CV_32F);sr.convertTo(sf,cv.CV_32F);cv.matchTemplate(sf,tf,r,cv.TM_CCOEFF_NORMED);
+  let best=-1;const cx=x-sa,cy=y-sb;for(let j=0;j<r.rows;j++)for(let i=0;i<r.cols;i++){if(Math.abs(i-cx)<8&&Math.abs(j-cy)<8)continue;const v=r.floatAt(j,i);if(v>best)best=v}
+  [t,sr,tf,sf,r].forEach(m=>m.delete());return tp.uq[key]=best<0.55}
 /* --- main: photo -> list of alerts in form order --- */
 const BANDS=[[0,330],[330,800],[800,1010],[1010,99999]];
 async function readForm(photoUrl,progress){
@@ -535,24 +577,39 @@ async function readForm(photoUrl,progress){
   H.delete();g.delete();
   const bandOf0=y=>{for(let i=0;i<BANDS.length;i++)if(y>=BANDS[i][0]&&y<BANDS[i][1])return i;return BANDS.length-1};
   const tileOf=(x,y)=>bandOf0(y)*2+(x<tp.W*0.5?0:1);
+  // Anchors: printed text blocks spread over the page, used to measure how the (curled) paper is shifted locally.
+  const anchors=[];const AW=150,AH=44;const TD=tp.Tink.data;
+  for(let y=230;y+AH<tp.H-20;y+=(y>1000?23:46))for(let x=40;x+AW<tp.W-20;x+=(y>1000?55:110)){
+    let s=0;for(let yy=y;yy<y+AH;yy+=2)for(let xx=x;xx<x+AW;xx+=2)if(TD[yy*tp.W+xx])s++;const dens=s/((AW/2)*(AH/2));
+    if(dens<0.05||dens>0.5)continue;if(!uniqueAnchor(cv,tp,x,y,AW,AH))continue;const P=inks[tileOf(x+AW/2,y+AH/2)];
+    const [sx,sy,mv]=search(cv,tp.Tink,P,x,y,x+AW,y+AH,0,0,28,0,0,tp.W,tp.H,28);
+    if(mv>=0.4)anchors.push([x+AW/2,y+AH/2,sx,sy,mv])}
+  { // drop anchors that disagree with their neighbours (a repeated pattern matched the wrong row or column)
+    const keep=anchors.filter(([x,y,dx,dy])=>{const nb=anchors.filter(o=>(o[0]!==x||o[1]!==y)&&Math.abs(o[1]-y)<=50).map(o=>[(o[0]-x)**2+(o[1]-y)**2,o[2],o[3]]).sort((p,q)=>p[0]-q[0]).slice(0,4);
+      if(nb.length<2)return nb.length===0?true:Math.abs(nb[0][1]-dx)<=4&&Math.abs(nb[0][2]-dy)<=4;const med=v=>v.sort((p,q)=>p-q)[Math.floor(v.length/2)];return Math.abs(med(nb.map(o=>o[1]))-dx)<=4&&Math.abs(med(nb.map(o=>o[2]))-dy)<=4});
+    anchors.length=0;anchors.push(...keep)}
+  const shiftAt=(x,y)=>{let w=0,sx=0,sy=0;for(const [ax,ay,dx,dy] of anchors){const d2=(ax-x)**2+(ay-y)**2;if(d2>300*300)continue;const wt=1/(d2*d2+1e4);w+=wt;sx+=wt*dx;sy+=wt*dy}return w?[Math.round(sx/w),Math.round(sy/w)]:[0,0]};
+  if(window.__dbg)console.log('TOK anchors '+anchors.length+' '+JSON.stringify(anchors.filter(a=>a[1]>1050).map(a=>[a[0]|0,a[1]|0,a[2],a[3],+a[4].toFixed(2)])));
   const raw={},dates={};const today=new Date();
   for(const [k,l,sec,kind,x1,y1,x2,y2] of FIELDS){
     const a=Math.round(x1*RS),b=Math.round(y1*RS),c=Math.round(x2*RS),d=Math.round(y2*RS);const P=inks[tileOf((a+c)/2,(b+d)/2)];
     // Small local corrections only when clearly better than staying put (rows repeat, so big jumps are risky).
-    let dx=0,dy=0;const z1=search(cv,tp.Tink,P,a,b,c,d,110,45,0,0,0,tp.W,tp.H)[2];
-    const [cx,cy,m1]=search(cv,tp.Tink,P,a,b,c,d,110,45,24,0,0,tp.W,tp.H,10);if(m1>=0.3&&m1>z1+0.05){dx=cx;dy=cy}
+    let [dx,dy]=shiftAt((a+c)/2,(b+d)/2);const z1=0,m1=0; // start from the local paper shift measured by the anchors
     const z2=search(cv,tp.Tink,P,a,b,c,d,24,24,0,dx,dy,tp.W,tp.H)[2];
-    const [fx,fy,m2]=search(cv,tp.Tink,P,a,b,c,d,24,24,5,dx,dy,tp.W,tp.H);if(m2>=0.3&&m2>z2+0.05){dx=fx;dy=fy}
-    const E=kind==='box'?5:0,ER=kind==='box'?((k[0]==='r'&&k[1]!=='a')||k==='counter'?36:26):0,ET=kind==='box'?12:0;const r=countRes(cv,P,kind==='box'?tp.Tdil3:tp.Tdil,a-E,b-ET,c-a+E+ER,d-b+E+ET,dx,dy,true); // ticks often stray to the right of the boxr.res&&r.res.delete();
+    const [fx,fy,m2]=search(cv,tp.Tink,P,a,b,c,d,24,24,6,dx,dy,tp.W,tp.H);if(m2>=0.3&&m2>z2+0.05){dx=fx;dy=fy}
+    const isBox=kind==='box',isCell=k.startsWith('g_');
+    // margin around each field so writing that drifts slightly outside still counts (smaller inside the generator grid)
+    const top=sec==='Top section',EL=isBox?5:(isCell?3:(top?0:6)),ER=isBox?((k[0]==='r'&&k[1]!=='a')||k==='counter'?36:26):(isCell?3:(top?0:6)),ET=isBox?12:(isCell?8:(sec==='Top section'?4:10)),EB=isBox?5:4;
+    const r=countRes(cv,P,isBox?tp.Tdil3:tp.Tdil,a-EL,b-ET,c-a+EL+ER,d-b+ET+EB,dx,dy,true); r.res&&r.res.delete(); // boxes: ticks often stray to the right
     let inner=0;if(kind==='box'){const ri=countRes(cv,P,tp.Tdil3,a+2,b+2,c-a-4,d-b-4,dx,dy,true);inner=ri.n;ri.res&&ri.res.delete()}
     if(window.__dbg)console.log('TOK '+k+' n='+r.n+' inner='+inner);
-    raw[k]=kind==='box'?(r.n>=16||inner>=6):r.n>=Math.max(15,Math.min(30,0.008*r.area));
+    raw[k]=kind==='box'?(r.n>=16||inner>=3):r.n>=(k==='ct_others'?30:Math.max(15,Math.min(30,0.008*(c-a)*(d-b)))); // threshold from the field itself, not the margin
     if(k.endsWith('_date')&&raw[k]){const e2=k==='eng_date'?26:16;const rr=dateCrop(cv,gFull,sc,HB[tileOf((a+c)/2,(b+d)/2)],tp,a,b-24,c-a+e2,d-b+30,dx,dy);if(rr){dates[k]=readDate(cv,model,rr,today);rr.delete()}}
   }
   { // Online recording: a circle around the printed "(Yes/No)" also counts as an answer
     const a=Math.round(826*RS),b=Math.round(1178*RS),c=Math.round(926*RS),d=Math.round(1212*RS);const P=inks[tileOf((a+c)/2,(b+d)/2)];
     const [fx,fy,m2]=search(cv,tp.Tink,P,a,b,c,d,24,24,5,0,0,tp.W,tp.H);const dx=m2>=0.3?fx:0,dy=m2>=0.3?fy:0;
-    const r=countRes(cv,P,tp.Tdil,a-6,b-6,c-a+12,d-b+12,dx,dy);r.res&&r.res.delete();if(r.n>=25)raw.online=true}
+    const r=countRes(cv,P,tp.Tdil3,a-6,b-6,c-a+12,d-b+12,dx,dy,true);r.res&&r.res.delete();if(window.__dbg)console.log('TOK onlinecircle n='+r.n);if(r.n>=25)raw.online=true}
   inks.forEach(m=>m.delete());gFull.delete();
   // turn raw marks into alerts, one per field, in the form's order
   const alerts=[],seen=new Set();
@@ -578,7 +635,13 @@ async function showResults(){
     const r=await readForm(cur.photo,m=>{const e=$('readMsg');if(e)e.textContent=m});
     if(!r.ok)issues.push({kind:'Photo',label:'Form not recognised',detail:'Retake with the whole page in view, flat and in focus'});
     else issues.push(...r.alerts);
-  }catch(e){issues.push({kind:'Photo',label:'Form reader could not start',detail:navigator.onLine===false?'Connect to the internet once so the reader can be saved on this phone, then retake':'Please retake the photo'})}
+  }catch(e){const why=String(e&&e.message||e);
+    const detail=navigator.onLine===false?'No internet. Connect once so the reader can be saved on this phone, then retake.'
+      :why==='template'?'The file form-hiscan.jpg is missing from the website. Upload it to GitHub.'
+      :why==='model'?'The file digits-model.json is missing from the website. Upload it to GitHub.'
+      :why==='cv'?'The form reader (about 10 MB) could not download. Check the internet or Wi-Fi, then retake. If it keeps failing, this network may block cdn.jsdelivr.net.'
+      :'Something went wrong while reading ('+why.slice(0,80)+'). Please retake.';
+    issues.push({kind:'Photo',label:'Form reader could not start',detail})}
   cur.issues=issues;const n=issues.length;
   $('resTitle').textContent=n?n+(n===1?' alert':' alerts'):'All complete';
   $('resTitle').style.color=n?'var(--bad)':'var(--ok)';
@@ -604,7 +667,7 @@ async function save(){
   const tk=new Date(cur.taken);let base=(cur.serial?'SN'+clean(cur.serial)+'_':'')+'HI-SCAN_'+day+'_'+pad(tk.getHours())+pad(tk.getMinutes());
   const ex=await allReports();let name=base,i=2;while(ex.some(r=>r.name===name))name=base+'_'+(i++);
   const r={id:String(Date.now())+Math.random().toString(36).slice(2,7),name,created:Date.now(),taken:cur.taken,checker:user,serial:cur.serial,unit:cur.unit,formDate:cur.formDate,dose:cur.dose,template:'HI-SCAN PM Report',issues:cur.issues,photo:cur.photo};
-  await putReport(r);cur=null;showReport(r,true);
+  await putReport(r);cur=null;showReport(r,true);queueLog(r);
   // Make the PDF straight away and keep it with the report in history.
   try{
     r.pdf=await makePdf(r);await putReport(r);if(shown&&shown.id===r.id){shown=r;paintPdfState(r)}
@@ -619,10 +682,10 @@ function showReport(r,fresh){
   shown=r;const n=r.issues.length;
   $('repHead').innerHTML=`<h1>${fresh?'Report saved':'Report'}</h1><div style="margin-top:6px">${n?pill(n+(n===1?' alert':' alerts'),'warn'):pill('No alerts','ok')}</div>`;
   $('repName').textContent=r.name+'.pdf';
-  $('repMeta').textContent='Checked '+fmtTime(r.created);
+  $('repMeta').textContent='Checked by '+(r.checker||'—')+' · '+fmtTime(r.created);
   $('repIssCap').textContent=n?'ALERTS':'';
   $('repIss').innerHTML=r.issues.map(issueRow).join('');
-  $('repImg').src=r.photo;paintPdfState(r);go('rep');
+  $('repImg').src=r.photo;paintPdfState(r);paintMail(r);go('rep');
 }
 $('delBtn').addEventListener('click',()=>$('ovDel').hidden=false);
 $('delNo').addEventListener('click',()=>$('ovDel').hidden=true);
@@ -637,7 +700,7 @@ async function makePdf(r){
   doc.setTextColor(255,255,255);doc.setFontSize(10);doc.text('PM Report Check',198,18,{align:'right'});
   doc.setTextColor(16,24,43);doc.setFontSize(16);doc.setFont('helvetica','bold');doc.text(r.template||'HI-SCAN PM Report',12,44);
   doc.setFontSize(10);doc.setFont('helvetica','normal');
-  const meta=[['File',r.name],['Serial number',r.serial||'—'],['Unit type',r.unit||'—'],['Date on form',r.formDate?dmy(r.formDate):'—'],['Photo taken',fmtTime(r.taken)],['Checked on',fmtTime(r.created)],['Result',r.issues.length?r.issues.length+' alert(s)':'No photo alerts (field reading coming next)']];
+  const meta=[['File',r.name],['Checked by',r.checker||'—'],['Serial number',r.serial||'—'],['Unit type',r.unit||'—'],['Date on form',r.formDate?dmy(r.formDate):'—'],['Photo taken',fmtTime(r.taken)],['Checked on',fmtTime(r.created)],['Result',r.issues.length?r.issues.length+' alert(s)':'No photo alerts (field reading coming next)']];
   let y=54;meta.forEach(([k,v])=>{doc.setTextColor(85,92,112);doc.text(k,12,y);doc.setTextColor(16,24,43);doc.text(String(v),55,y);y+=6.5});
   y+=4;doc.setDrawColor(226,224,236);doc.line(12,y,198,y);y+=8;
   doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(r.issues.length?'Alerts':'No alerts',12,y);y+=7;doc.setFontSize(10);
@@ -660,8 +723,34 @@ $('shareBtn').addEventListener('click',async()=>{if(!shown)return;
 
 /* ---------- offline install (only when hosted on its own site) ---------- */
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+/* ---------- send to email (through the company's own email script) ---------- */
+const EMAIL_ENDPOINT=''; // paste the Google Apps Script web-app link here
+const EMAIL_KEY='pmc-7k3x';  // must match the key in the email script
+function paintMail(r){$('mailState').textContent=r.emailedAt?'Emailed '+fmtTime(r.emailedAt):(EMAIL_ENDPOINT?'':'Email sending is not set up yet');}
+$('mailBtn').addEventListener('click',async()=>{if(!shown)return;const b=$('mailBtn');
+  if(!EMAIL_ENDPOINT){toast('Email sending is not set up yet');return}
+  if(shown.emailedAt&&!await askAgain())return;
+  b.disabled=true;b.lastChild.textContent='Sending…';
+  try{const blob=await getPdf(shown);const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(blob)});
+    await fetch(EMAIL_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:EMAIL_KEY,name:shown.name,checker:shown.checker||'',alerts:shown.issues.map(i=>i.kind+': '+i.label),pdf:b64})});
+    shown.emailedAt=Date.now();await putReport(shown);paintMail(shown);toast('Report sent by email')}
+  catch(e){toast(navigator.onLine===false?'No internet. Try again when you are online.':'Could not send. Please try again.')}
+  b.disabled=false;b.lastChild.textContent='Send to email'});
+function askAgain(){return new Promise(res=>{$('ovMail').hidden=false;$('mailNo').onclick=()=>{$('ovMail').hidden=true;res(false)};$('mailYes').onclick=()=>{$('ovMail').hidden=true;res(true)}})}
+/* ---------- report log: one row per saved report, sent to the Google script (text only, no photo) ---------- */
+function queueLog(r){let q=[];try{q=JSON.parse(ls.get('pmc.logq')||'[]')}catch(e){}
+  q.push({key:EMAIL_KEY,type:'log',id:r.id,report:r.name,checkedBy:r.checker||'',checkedOn:new Date(r.created).toISOString(),photoTaken:new Date(r.taken).toISOString(),
+    alertCount:r.issues.length,alerts:r.issues.map(i=>i.kind+': '+i.label+(i.detail?' ('+i.detail+')':'')).join('; ')});
+  ls.set('pmc.logq',JSON.stringify(q.slice(-500)));flushLog()}
+let flushing=false;
+async function flushLog(){if(flushing||!EMAIL_ENDPOINT||navigator.onLine===false)return;flushing=true;
+  try{let q=JSON.parse(ls.get('pmc.logq')||'[]');while(q.length){
+      await fetch(EMAIL_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])});
+      q.shift();ls.set('pmc.logq',JSON.stringify(q))}}catch(e){}flushing=false}
+window.addEventListener('online',flushLog);
 /* ---------- start ---------- */
-lock();
+if(user)lock();else go('setup');
+setTimeout(flushLog,3000);
 }
 </script>
 </body>
